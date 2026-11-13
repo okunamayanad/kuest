@@ -1,0 +1,1 @@
+nested-env WAYLAND_DISPLAY=kuest-nested DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-LtVaE6aJKd,guid=c48c7b9559ce92489ee326306af72383

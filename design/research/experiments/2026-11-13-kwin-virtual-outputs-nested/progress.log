@@ -1,0 +1,49 @@
+2026-11-13T17:38:28 S0 run 1: 10 s warmup, then 60 s samples
+2026-11-13T17:39:38 S0 run 1 complete
+2026-11-13T17:39:38 S0 run 2: 10 s warmup, then 60 s samples
+2026-11-13T17:40:48 S0 run 2 complete
+2026-11-13T17:40:53 FAILED ['journalctl', '--user', '--since', '20 seconds ago', '--grep', 'KUESTEXP1RESULT ', '-o', 'cat', '--no-pager']
+2026-11-13T17:40:53 Cleanup started
+2026-11-13T17:42:34 S0 run 1: 10 s warmup, then 60 s samples
+2026-11-13T17:43:44 S0 run 1 complete
+2026-11-13T17:43:44 S0 run 2: 10 s warmup, then 60 s samples
+2026-11-13T17:44:54 S0 run 2 complete
+2026-11-13T17:44:59 FAILED No KWin script result 
+
+2026-11-13T17:44:59 Cleanup started
+2026-11-13T17:45:03 Cleanup complete (nested-only; no live restore)
+2026-11-13T17:46:16 S0 run 1: 10 s warmup, then 60 s samples
+2026-11-13T17:47:26 S0 run 1 complete
+2026-11-13T17:47:26 S0 run 2: 10 s warmup, then 60 s samples
+2026-11-13T17:48:36 S0 run 2 complete
+2026-11-13T17:48:41 Test window count 11
+2026-11-13T17:48:51 FAILED No KWin script result ts-nested/scripts/kuest-exp-1.js:2: error: KUESTEXP1RESULT {"screens":[{"name":"WL-0","x":0,"y":0,"w":1920,"h":1080}],"cursor":{"x":792,"y":991},"windows":[{"pid":34423,"title":"","id":"{1f6679b4-3d10-4157-a403-4d4b2ab50d6d}","output":"WL-0","x":320,"y":140,"w":1280,"h":800},{"pid":34421,"title":"","id":"{4008b825-84d1-4ca9-a64b-5d25a3b5805e}","output":"WL-0","x":360,"y":162.5,"w":1280,"h":800},{"pid":34422,"title":"","id":"{b45dfd9c-f1e3-4684-921f-975d2f64706d}","output":"WL-0","x":400,"y":185,"w":1280,"h":800},{"pid":34425,"title":"KUEST-EXPERIMENT-1","id":"{cc3568d8-f704-49b7-84ad-6352d05ad71b}","output":"WL-0","x":460,"y":181,"w":1000,"h":718},{"pid":34424,"title":"KUEST-EXPERIMENT-0","id":"{414ca284-30a4-4b14-8b89-07efcb56e7b7}","output":"WL-0","x":500,"y":203.5,"w":1000,"h":718},{"pid":34427,"title":"KUEST-EXPERIMENT-3","id":"{cbf835a5-e371-4afa-af80-7f56e93c111b}","output":"WL-0","x":540,"y":226,"w":1000,"h":718},{"pid":34428,"title":"KUEST-EXPERIMENT-4","id":"{de732866-4eef-467b-917c-c25fe00434f8}","output":"WL-0","x":580,"y":248.5,"w":1000,"h":718},{"pid":34430,"title":"KUEST-EXPERIMENT-6","id":"{e47ca324-dfcf-4406-8683-fa38cb5b530c}","output":"WL-0","x":620,"y":271,"w":1000,"h":718},{"pid":34431,"title":"KUEST-EXPERIMENT-7","id":"{b50d66b9-d52d-4532-8e8b-0ecfdab544d6}","output":"WL-0","x":660,"y":293.5,"w":1000,"h":718},{"pid":34426,"title":"KUEST-EXPERIMENT-2","id":"{fbe4a77f-bc22-4bbc-ac51-ceb69a0c6b0a}","output":"WL-0","x":700,"y":316,"w":1000,"h":718},{"pid":34429,"title":"KUEST-EXPERIMENT-5","id":"{f72c96d2-97fe-4c75-a7a9-04d039760ffe}","output":"WL-0","x":740,"y":338.5,"w":1000,"h":718}]}
+kwin_scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-2.js:1: error: Test destination output missing; refusing move
+
+Accepting client connections on sockets: QList("kuest-nested")
+kwin_scene_opengl: Invalid framebuffer status:  "GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT"
+kwin_virtualkeyboard: Input method is trying to show itself but without a context. Aborting.
+kwin_scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-1.js:2: error: KUESTEXP1RESULT {"screens":[{"name":"WL-0","x":0,"y":0,"w":1920,"h":1080}],"cursor":{"x":792,"y":991},"windows":[{"pid":34423,"title":"","id":"{1f6679b4-3d10-4157-a403-4d4b2ab50d6d}","output":"WL-0","x":320,"y":140,"w":1280,"h":800},{"pid":34421,"title":"","id":"{4008b825-84d1-4ca9-a64b-5d25a3b5805e}","output":"WL-0","x":360,"y":162.5,"w":1280,"h":800},{"pid":34422,"title":"","id":"{b45dfd9c-f1e3-4684-921f-975d2f64706d}","output":"WL-0","x":400,"y":185,"w":1280,"h":800},{"pid":34425,"title":"KUEST-EXPERIMENT-1","id":"{cc3568d8-f704-49b7-84ad-6352d05ad71b}","output":"WL-0","x":460,"y":181,"w":1000,"h":718},{"pid":34424,"title":"KUEST-EXPERIMENT-0","id":"{414ca284-30a4-4b14-8b89-07efcb56e7b7}","output":"WL-0","x":500,"y":203.5,"w":1000,"h":718},{"pid":34427,"title":"KUEST-EXPERIMENT-3","id":"{cbf835a5-e371-4afa-af80-7f56e93c111b}","output":"WL-0","x":540,"y":226,"w":1000,"h":718},{"pid":34428,"title":"KUEST-EXPERIMENT-4","id":"{de732866-4eef-467b-917c-c25fe00434f8}","output":"WL-0","x":580,"y":248.5,"w":1000,"h":718},{"pid":34430,"title":"KUEST-EXPERIMENT-6","id":"{e47ca324-dfcf-4406-8683-fa38cb5b530c}","output":"WL-0","x":620,"y":271,"w":1000,"h":718},{"pid":34431,"title":"KUEST-EXPERIMENT-7","id":"{b50d66b9-d52d-4532-8e8b-0ecfdab544d6}","output":"WL-0","x":660,"y":293.5,"w":1000,"h":718},{"pid":34426,"title":"KUEST-EXPERIMENT-2","id":"{fbe4a77f-bc22-4bbc-ac51-ceb69a0c6b0a}","output":"WL-0","x":700,"y":316,"w":1000,"h":718},{"pid":34429,"title":"KUEST-EXPERIMENT-5","id":"{f72c96d2-97fe-4c75-a7a9-04d039760ffe}","output":"WL-0","x":740,"y":338.5,"w":1000,"h":718}]}
+kwin_scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-2.js:1: error: Test destination output missing; refusing move
+
+2026-11-13T17:48:51 Cleanup started
+2026-11-13T17:48:54 Cleanup complete (nested-only; no live restore)
+2026-11-13T17:49:40 S0 run 1: 10 s warmup, then 60 s samples
+2026-11-13T17:50:50 S0 run 1 complete
+2026-11-13T17:50:50 S0 run 2: 10 s warmup, then 60 s samples
+2026-11-13T17:52:00 S0 run 2 complete
+2026-11-13T17:52:05 Test window count 11
+2026-11-13T17:52:05 S1 run 1: 10 s warmup, then 60 s samples
+2026-11-13T17:53:15 S1 run 1 complete
+2026-11-13T17:53:15 S1 run 2: 10 s warmup, then 60 s samples
+2026-11-13T17:54:25 S1 run 2 complete
+2026-11-13T17:54:38 FAILED No KWin script result scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-3.js:1: error: Test destination output missing; refusing move
+
+Accepting client connections on sockets: QList("kuest-nested")
+kwin_virtualkeyboard: Input method is trying to show itself but without a context. Aborting.
+kwin_scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-1.js:2: error: KUESTEXP1RESULT {"screens":[{"name":"WL-0","x":0,"y":0,"w":1920,"h":1080}],"cursor":{"x":79,"y":952},"windows":[{"pid":35648,"title":"","id":"{d2eb9dff-305d-4fa7-a6f6-701b8ea5a5b7}","output":"WL-0","x":320,"y":140,"w":1280,"h":800},{"pid":35647,"title":"","id":"{7053d1a1-95a6-4de9-bbe2-f145b907b48a}","output":"WL-0","x":360,"y":162.5,"w":1280,"h":800},{"pid":35649,"title":"","id":"{69c7ad66-9cf0-45a6-8bff-7a897b9e570c}","output":"WL-0","x":400,"y":185,"w":1280,"h":800},{"pid":35651,"title":"KUEST-EXPERIMENT-1","id":"{1854b666-6fc1-4e0f-82c0-05423af63ca4}","output":"WL-0","x":460,"y":181,"w":1000,"h":718},{"pid":35656,"title":"KUEST-EXPERIMENT-6","id":"{1bba2d8c-02e2-41fe-8b39-94d01d825fa2}","output":"WL-0","x":500,"y":203.5,"w":1000,"h":718},{"pid":35654,"title":"KUEST-EXPERIMENT-4","id":"{ebe5b29a-521e-4fbd-8a34-9740d877108b}","output":"WL-0","x":540,"y":226,"w":1000,"h":718},{"pid":35657,"title":"KUEST-EXPERIMENT-7","id":"{0bf53221-8763-4baa-b33d-4ce93db621c2}","output":"WL-0","x":580,"y":248.5,"w":1000,"h":718},{"pid":35653,"title":"KUEST-EXPERIMENT-3","id":"{b64e7491-6d5d-4686-8660-cf3f9327bcd7}","output":"WL-0","x":620,"y":271,"w":1000,"h":718},{"pid":35655,"title":"KUEST-EXPERIMENT-5","id":"{25a8c530-8db4-4372-8bf8-a07fb26e5afd}","output":"WL-0","x":660,"y":293.5,"w":1000,"h":718},{"pid":35652,"title":"KUEST-EXPERIMENT-2","id":"{5ede4edc-b857-4eb8-9c54-3da5fe475148}","output":"WL-0","x":700,"y":316,"w":1000,"h":718},{"pid":35650,"title":"KUEST-EXPERIMENT-0","id":"{d12938ad-031c-492c-b9d8-8e05dbb2d265}","output":"WL-0","x":740,"y":338.5,"w":1000,"h":718}]}
+kwin_scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-2.js:2: error: KUESTEXP2RESULT {"screens":[{"name":"WL-0","x":0,"y":0,"w":1920,"h":1080}],"cursor":{"x":79,"y":952},"windows":[{"pid":35648,"title":"","id":"{d2eb9dff-305d-4fa7-a6f6-701b8ea5a5b7}","output":"WL-0","x":140,"y":0,"w":1280,"h":800},{"pid":35647,"title":"","id":"{7053d1a1-95a6-4de9-bbe2-f145b907b48a}","output":"WL-0","x":0,"y":0,"w":1280,"h":800},{"pid":35649,"title":"","id":"{69c7ad66-9cf0-45a6-8bff-7a897b9e570c}","output":"WL-0","x":280,"y":0,"w":1280,"h":800},{"pid":35651,"title":"KUEST-EXPERIMENT-1","id":"{1854b666-6fc1-4e0f-82c0-05423af63ca4}","output":"WL-0","x":460,"y":181,"w":1000,"h":718},{"pid":35656,"title":"KUEST-EXPERIMENT-6","id":"{1bba2d8c-02e2-41fe-8b39-94d01d825fa2}","output":"WL-0","x":500,"y":203.5,"w":1000,"h":718},{"pid":35654,"title":"KUEST-EXPERIMENT-4","id":"{ebe5b29a-521e-4fbd-8a34-9740d877108b}","output":"WL-0","x":540,"y":226,"w":1000,"h":718},{"pid":35657,"title":"KUEST-EXPERIMENT-7","id":"{0bf53221-8763-4baa-b33d-4ce93db621c2}","output":"WL-0","x":580,"y":248.5,"w":1000,"h":718},{"pid":35653,"title":"KUEST-EXPERIMENT-3","id":"{b64e7491-6d5d-4686-8660-cf3f9327bcd7}","output":"WL-0","x":620,"y":271,"w":1000,"h":718},{"pid":35655,"title":"KUEST-EXPERIMENT-5","id":"{25a8c530-8db4-4372-8bf8-a07fb26e5afd}","output":"WL-0","x":660,"y":293.5,"w":1000,"h":718},{"pid":35652,"title":"KUEST-EXPERIMENT-2","id":"{5ede4edc-b857-4eb8-9c54-3da5fe475148}","output":"WL-0","x":700,"y":316,"w":1000,"h":718},{"pid":35650,"title":"KUEST-EXPERIMENT-0","id":"{d12938ad-031c-492c-b9d8-8e05dbb2d265}","output":"WL-0","x":740,"y":338.5,"w":1000,"h":718}]}
+kwin_scripting: /home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs-nested/scripts/kuest-exp-3.js:1: error: Test destination output missing; refusing move
+
+2026-11-13T17:54:38 Cleanup started
+2026-11-13T17:54:41 Cleanup complete (nested-only; no live restore)

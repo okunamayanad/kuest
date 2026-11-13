@@ -1,0 +1,13 @@
+{"pipeline": "pipewiresrc name=src path=134 do-timestamp=true ! video/x-raw(memory:DMABuf) ! glupload ! glcolorconvert ! video/x-raw(memory:GLMemory),format=RGBA ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true"}
+{"t": 9757.04605053, "elapsed": 1.0012806989998353, "frames": 2, "fps": 1.9989757308316083, "source_fps": 1.9989757308316083, "max_gap_ms": 27.87636100038071}
+{"source_caps": "video/x-raw(memory:DMABuf), drm-format=(string)AR24:0x0300000000e08014, format=(string)DMA_DRM, interlace-mode=(string)progressive, width=(int)1280, height=(int)800, framerate=(fraction)0/1, max-framerate=(fraction)144/1"}
+{"t": 9758.047079913, "elapsed": 2.0023100819998945, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9759.048027822, "elapsed": 3.0032579910002823, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9760.049042149, "elapsed": 4.004272317999494, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9761.05001958, "elapsed": 5.005249748999631, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9762.051048861, "elapsed": 6.00627902999986, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9763.052019858, "elapsed": 7.007250026999827, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9764.053065088, "elapsed": 8.00829525699919, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9765.054165746, "elapsed": 9.009395914999914, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9766.055021961, "elapsed": 10.010252129999571, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9767.056020935, "elapsed": 11.011251104000621, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}

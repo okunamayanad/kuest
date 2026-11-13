@@ -1,0 +1,13 @@
+{"pipeline": "pipewiresrc name=src path=134 do-timestamp=true ! videoconvert ! video/x-raw,format=NV12 ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true"}
+{"t": 9700.366218001, "elapsed": 1.0019776190001721, "frames": 2, "fps": 1.9976690697896045, "source_fps": 1.9976690697896045, "max_gap_ms": 16.71877700027835}
+{"source_caps": "video/x-raw, format=(string)BGRA, interlace-mode=(string)progressive, width=(int)1280, height=(int)800, framerate=(fraction)0/1, max-framerate=(fraction)60/1"}
+{"t": 9701.367338726, "elapsed": 2.003098344001046, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9702.368460662, "elapsed": 3.004220280001391, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9703.369602296, "elapsed": 4.005361913999877, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9704.370062829, "elapsed": 5.005822447001265, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9705.371047454, "elapsed": 6.006807072000811, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9706.372079694, "elapsed": 7.007839312000215, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9707.373112061, "elapsed": 8.00887167899964, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9708.374052279, "elapsed": 9.009811896999963, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9709.375020926, "elapsed": 10.010780544000227, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"t": 9710.376052838, "elapsed": 11.01181245600128, "frames": 2, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}

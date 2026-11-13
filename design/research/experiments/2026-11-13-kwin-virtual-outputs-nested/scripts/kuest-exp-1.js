@@ -1,0 +1,2 @@
+
+throw new Error("KUESTEXP1RESULT "+JSON.stringify({screens:workspace.screens.map(o=>({name:o.name,x:o.geometry.x,y:o.geometry.y,w:o.geometry.width,h:o.geometry.height})),cursor:workspace.cursorPos,windows:workspace.windowList().filter(w=>[35647, 35648, 35649, 35650, 35651, 35652, 35653, 35654, 35655, 35656, 35657].indexOf(w.pid)>=0).map(w=>({pid:w.pid,title:w.caption,id:String(w.internalId),output:w.output.name,x:w.frameGeometry.x,y:w.frameGeometry.y,w:w.frameGeometry.width,h:w.frameGeometry.height}))}));

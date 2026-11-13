@@ -1,0 +1,9 @@
+nested-config/
+nested-data/
+nested-cache/
+diag-config/
+diag-data/
+diag-cache/
+__pycache__/
+client
+kwin-*.cpp
