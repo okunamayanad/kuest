@@ -45,8 +45,12 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
   - **Cost:** small. In the live test it added ~5 points of KWin CPU and ~3 W over one shared output.
 - **Create and remove outputs rarely**, only when a window is opened, closed or resized on the Quest. Each change rebuilds KWin's whole layout (~15 ms).
 - **Place virtual outputs far from the real monitors, with a gap.** KWin keeps the gap.
+  - **Tested:** next to the monitor, the mouse wanders onto them. With a gap, it can't, including when dragging windows ([test](research/2026-11-13-cursor-gap-test.md)).
 - **Our KWin script keeps kuest windows on their own outputs** and keeps other windows off them.
-- **Clean up after ourselves:** Plasma adds a desktop containment for every output, and kuest must remove these when the outputs go away.
+- **Clean up after ourselves:** every new output leaves entries behind, and kuest must remove them when the outputs go away:
+  - a Plasma desktop containment in `plasma-org.kde.plasma.desktop-appletsrc`
+  - an entry in `kwinoutputconfig.json`
+  - tiling entries in `kwinrc`
 
 ### Capture
 - We use **KWin's per-window capture directly** (`zkde_screencast_unstable_v1.stream_window`), **not** the screen-share portal. That means **no "pick a window" popup.**
@@ -69,8 +73,7 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 
 ## ❓ Open questions
 - **Frames can stay on the GPU** (DMA-BUF → GL → NVENC), and typical loads hold 60 fps ([test](research/2026-11-13-zero-copy-kwin-nvenc.md)). **But 11 windows all animating drop to ~29 fps, because KWin runs out of CPU.** How do we budget frame rates? See [ideas/frame-rate-budget.md](ideas/frame-rate-budget.md).
-- **Can the cursor cross into a far-away virtual output?** And where do windows go when their output is removed?
-  - **TESTED (by the user, 2026-11-13):** with virtual outputs in KWin's default **adjacent** placement (to the right of DP-1), the mouse **does** move off the right edge of the monitor onto a virtual output. So adjacent placement is not safe. The gap placement is still untested.
+- **Where do windows go when their virtual output is removed?** And can "move to next screen" shortcuts still send windows to virtual outputs?
 - **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
 
 ## 🧪 Facts we still need to test on a real Quest
