@@ -1,0 +1,19 @@
+{"pipeline": "pipewiresrc name=src path=459 do-timestamp=true ! video/x-raw(memory:DMABuf) ! glupload ! glcolorconvert ! video/x-raw(memory:GLMemory),format=RGBA ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true"}
+{"t": 23231.658835638, "elapsed": 1.0018011100000876, "frames": 47, "fps": 46.95177414248481, "source_fps": 47.950748060410014, "max_gap_ms": 20.942153001669794}
+{"source_caps": "video/x-raw(memory:DMABuf), drm-format=(string)AR24:0x0300000000e08014, format=(string)DMA_DRM, interlace-mode=(string)progressive, width=(int)1280, height=(int)800, framerate=(fraction)0/1, max-framerate=(fraction)144/1"}
+{"t": 23232.659993346, "elapsed": 2.0029588179968414, "frames": 107, "fps": 59.930617844471065, "source_fps": 59.930617844471065, "max_gap_ms": 20.952306997060077}
+{"t": 23233.660016611, "elapsed": 3.002982082998642, "frames": 167, "fps": 59.99860413236683, "source_fps": 59.99860413236683, "max_gap_ms": 20.87622100225417}
+{"t": 23234.66103173, "elapsed": 4.003997201998573, "frames": 228, "fps": 60.93814053572175, "source_fps": 59.939154625300084, "max_gap_ms": 20.92338899819879}
+{"t": 23235.662051938, "elapsed": 5.005017409999709, "frames": 288, "fps": 59.93884990574722, "source_fps": 59.93884990574722, "max_gap_ms": 20.959874000254786}
+{"t": 23236.663031875, "elapsed": 6.005997346997901, "frames": 348, "fps": 59.94126134029435, "source_fps": 59.94126134029435, "max_gap_ms": 20.943207000527764}
+{"t": 23237.664020698, "elapsed": 7.006986169999436, "frames": 408, "fps": 59.94072922821037, "source_fps": 59.94072922821037, "max_gap_ms": 20.918499998515472}
+{"t": 23238.66503325, "elapsed": 8.007998721997865, "frames": 468, "fps": 59.93930833356243, "source_fps": 59.93930833356243, "max_gap_ms": 20.940793001500424}
+{"t": 23239.666053946, "elapsed": 9.009019417997479, "frames": 528, "fps": 59.93882068550473, "source_fps": 59.93882068550473, "max_gap_ms": 20.906906000163872}
+{"t": 23240.667025144, "elapsed": 10.009990615999413, "frames": 588, "fps": 59.94178465850726, "source_fps": 59.94178465850726, "max_gap_ms": 20.916754998324905}
+{"t": 23241.668136851, "elapsed": 11.01110232299834, "frames": 648, "fps": 59.93337165126601, "source_fps": 59.93337165126601, "max_gap_ms": 20.929919999616686}
+{"t": 23242.669152759, "elapsed": 12.012118230999477, "frames": 708, "fps": 59.93910738123044, "source_fps": 59.93910738123044, "max_gap_ms": 20.986535000702133}
+{"t": 23243.670222445, "elapsed": 13.013187916996685, "frames": 768, "fps": 59.93588742049602, "source_fps": 59.93588742049602, "max_gap_ms": 20.94188800037955}
+{"t": 23244.671318275, "elapsed": 14.014283746997535, "frames": 828, "fps": 59.93432217168368, "source_fps": 59.93432217168368, "max_gap_ms": 20.911716997943586}
+{"t": 23245.672099781, "elapsed": 15.015065252999193, "frames": 888, "fps": 59.95314625638234, "source_fps": 59.95314625638234, "max_gap_ms": 20.885947000351734}
+{"t": 23246.673123947, "elapsed": 16.01608941899758, "frames": 948, "fps": 59.93861291066638, "source_fps": 59.93861291066638, "max_gap_ms": 20.92102800088469}
+{"t": 23247.674242347, "elapsed": 17.01720781899712, "frames": 1008, "fps": 59.932970965299916, "source_fps": 59.932970965299916, "max_gap_ms": 20.96527699904982}

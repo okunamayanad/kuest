@@ -1,0 +1,7 @@
+backups/
+*.pid
+*.pyc
+__pycache__/
+client
+*.o
+.cache/

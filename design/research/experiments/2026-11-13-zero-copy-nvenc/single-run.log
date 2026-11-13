@@ -1,0 +1,4 @@
+{"screens": [{"name": "DP-1", "x": 0, "y": 0, "w": 1920, "h": 1080}], "cursor": {"x": 1901, "y": 377}, "windows": [{"pid": 89417, "title": "", "id": "{c03f438e-9aee-426a-a049-4ee5ae029270}", "output": {"name": "DP-1", "x": 0, "y": 0, "w": 1920, "h": 1080}, "x": 320, "y": 116, "w": 1280, "h": 800}]}
+WINDOW {c03f438e-9aee-426a-a049-4ee5ae029270}
+DONE dma
+DONE sys

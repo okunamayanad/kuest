@@ -68,8 +68,9 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 ---
 
 ## ❓ Open questions
-- **Can frames stay on the GPU** all the way from KWin to NVENC (DMA-BUF, no CPU copy) at 60 fps for 11 windows? The test harness only reached 12–20 fps through the CPU.
+- **Frames can stay on the GPU** (DMA-BUF → GL → NVENC), and typical loads hold 60 fps ([test](research/2026-11-13-zero-copy-kwin-nvenc.md)). **But 11 windows all animating drop to ~29 fps, because KWin runs out of CPU.** How do we budget frame rates? See [ideas/frame-rate-budget.md](ideas/frame-rate-budget.md).
 - **Can the cursor cross into a far-away virtual output?** And where do windows go when their output is removed?
+  - **TESTED (by the user, 2026-11-13):** with virtual outputs in KWin's default **adjacent** placement (to the right of DP-1), the mouse **does** move off the right edge of the monitor onto a virtual output. So adjacent placement is not safe. The gap placement is still untested.
 - **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
 
 ## 🧪 Facts we still need to test on a real Quest

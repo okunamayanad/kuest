@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-zero-copy-nvenc/cuda_cons.py", line 4, in <module>
+    p=Gst.parse_launch(f'pipewiresrc name=src path={node} do-timestamp=true ! video/x-raw(memory:DMABuf) ! cudaupload ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true')
+gi.repository.GLib.GError: gst_parse_error: could not link src to cudaupload0, cudaupload0 can't handle caps video/x-raw(memory:DMABuf) (3)

@@ -1,0 +1,2 @@
+{"pipeline": "pipewiresrc name=src path=1 do-timestamp=true ! video/x-raw(memory:DMABuf) ! glupload ! glcolorconvert ! video/x-raw(memory:GLMemory),format=RGBA ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true"}
+{"error": "gst-resource-error-quark: stream error: target not found (1)", "debug": "../pipewire/src/gst/gstpipewiresrc.c(940): on_state_changed (): /GstPipeline:pipeline0/GstPipeWireSrc:src"}
