@@ -1,0 +1,72 @@
+# kuest design
+
+**Last updated:** 2026-11-13
+
+## What kuest is
+Each Linux app window shows up as **its own native Meta Quest 3 window**.
+
+- The PC streams each window as video.
+- The Quest's own window manager (Horizon OS) handles placement, grabbing, resizing, hands, controllers and the 3D cursor.
+- **The rule behind every decision:** don't build what professionals already build better.
+  - Meta does the 3D window management.
+  - KDE does the compositing.
+  - **We only build the bridge between them.**
+
+---
+
+## ✅ Decided
+
+### Platform
+- **PC:** KDE Plasma **6.8+** on Wayland. **KWin is the only compositor.** We do not write our own.
+  - Depending on KDE and its private APIs is fine.
+  - Supporting other desktops is not a goal.
+- **Headset:** Meta Quest 3, as a native Android app on Horizon OS.
+- **Packaging:** a normal package, **not a Flatpak.** Plasma 6.8+ blocks sandboxed apps from the capture and input APIs we need.
+
+### Why KWin (and not our own compositor)
+- **Only one compositor runs**, so apps can't open on "the other" compositor. This is a common problem with single-instance apps: Firefox, Chrome and Electron apps, GNOME/KDE apps and terminal servers.
+- **Headset on/off without relaunching apps.** Windows move between the monitors and the Quest.
+
+### Windows
+- **Headset on:** **every new window goes to the Quest.** This includes dialogs and links that open a browser.
+- **Headset off:** windows go back to the physical monitors.
+- **Window limit:** Horizon allows 12 windows **in total, shared by every app.** At the limit it **refuses** new windows and shows a notification; it doesn't close old ones (we tested this ourselves, see [research](research/2026-11-13-horizon-os-windows-and-input.md)).
+  - **1 window is the kuest dock.** That leaves up to **11 app windows.**
+  - When a new window needs a slot and none is free, **the window used longest ago is minimized to the dock.**
+  - The dock is for launching apps, settings and minimized windows.
+- **Closing:**
+  - **Horizon's native X on a Quest window = minimize to the dock.** The app keeps running.
+  - **The app's own close button** (inside the streamed window) closes it normally, just like on a desktop.
+- **No workspaces** for now.
+
+### Capture
+- We use **KWin's per-window capture directly** (`zkde_screencast_unstable_v1.stream_window`), **not** the screen-share portal. That means **no "pick a window" popup.**
+- Popup menus are included in their window's capture. Dialogs are separate windows.
+
+### Input
+- Input from the Quest goes into KWin, through **EIS** or **fake-input**.
+- The Quest's **3D cursor for Bluetooth mice** is a key feature. Meta handles the cursor, and we forward mouse events into the window.
+
+### Agent workflow (top priority)
+**Rule: agents and reviewers must be able to *see* the change working, in real use. Normal tests are not enough.**
+
+- **Agents can see their work visually.**
+  - **Quest connected (adb):** they use the real headset.
+  - **No Quest:** they use the **desktop client**, the same client code with each window shown as a normal PC window. It still runs the full encode → network → decode path.
+- **Before merging, an agent tests every PR on a real Quest** and attaches proof (screenshots and video of real apps doing real work).
+- **No merge without a Quest test and proof.**
+
+---
+
+## ❓ Open questions
+- **One virtual screen per window** vs. one shared hidden screen. See [ideas/per-window-virtual-output.md](ideas/per-window-virtual-output.md).
+- **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
+
+## 🧪 Facts we still need to test on a real Quest
+- How many windows **one app** can really open alongside other apps.
+- How many video decoders can run **at the same time**.
+- Exactly which Android events a Bluetooth mouse sends to a window: buttons, wheel, hover, cursor shapes.
+- Whether the full 3D view can be captured over adb for agent proofs.
+
+## Proposed, not yet confirmed
+See [`ideas/`](ideas/). Main one: [tech stack](ideas/tech-stack.md).
