@@ -1,6 +1,6 @@
 # One virtual screen per window
 
-**Status:** open, needs research in KWin's code
+**Status:** decided (Option B) on 2026-11-13. See [design.md](../design.md).
 
 ## The problem
 KWin's input (EIS / fake-input) **can't target a specific window.** Clicks land on whatever window is on top at that spot. Quest windows therefore must never overlap on the PC side.

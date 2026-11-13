@@ -39,6 +39,15 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
   - **The app's own close button** (inside the streamed window) closes it normally, just like on a desktop.
 - **No workspaces** for now.
 
+### PC-side window layout
+- **One KWin virtual output per Quest window**, sized to that window. The window fills its output. ([idea](ideas/per-window-virtual-output.md), [live test](research/2026-11-13-kwin-virtual-output-performance-live.md))
+  - **Why:** menus stay inside the window, each window gets its own scale, and input can't hit the wrong window.
+  - **Cost:** small. In the live test it added ~5 points of KWin CPU and ~3 W over one shared output.
+- **Create and remove outputs rarely**, only when a window is opened, closed or resized on the Quest. Each change rebuilds KWin's whole layout (~15 ms).
+- **Place virtual outputs far from the real monitors, with a gap.** KWin keeps the gap.
+- **Our KWin script keeps kuest windows on their own outputs** and keeps other windows off them.
+- **Clean up after ourselves:** Plasma adds a desktop containment for every output, and kuest must remove these when the outputs go away.
+
 ### Capture
 - We use **KWin's per-window capture directly** (`zkde_screencast_unstable_v1.stream_window`), **not** the screen-share portal. That means **no "pick a window" popup.**
 - Popup menus are included in their window's capture. Dialogs are separate windows.
@@ -59,7 +68,8 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 ---
 
 ## ❓ Open questions
-- **One virtual screen per window** vs. one shared hidden screen. See [ideas/per-window-virtual-output.md](ideas/per-window-virtual-output.md).
+- **Can frames stay on the GPU** all the way from KWin to NVENC (DMA-BUF, no CPU copy) at 60 fps for 11 windows? The test harness only reached 12–20 fps through the CPU.
+- **Can the cursor cross into a far-away virtual output?** And where do windows go when their output is removed?
 - **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
 
 ## 🧪 Facts we still need to test on a real Quest
