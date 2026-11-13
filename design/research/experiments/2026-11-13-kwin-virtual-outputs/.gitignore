@@ -1,0 +1,9 @@
+# Copies of the user's personal config, system logs and build outputs: keep local only
+pre-restore-current/
+backups/
+journal.log
+crash-info.txt
+__pycache__/
+client
+kwin-*.cpp
+diff-*.txt

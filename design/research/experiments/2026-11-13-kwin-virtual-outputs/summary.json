@@ -1,0 +1,265 @@
+{
+  "metrics": {
+    "S0-run1": {
+      "samples": 60,
+      "start": 19404.363440343,
+      "end": 19464.363523314,
+      "gpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "encoder_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "power_w": {
+        "mean": 21.512833333333333,
+        "min": 20.75,
+        "max": 22.81,
+        "stdev": 0.454238389091338
+      },
+      "gpu_mem_mib": {
+        "mean": 3362.0,
+        "min": 3362.0,
+        "max": 3362.0,
+        "stdev": 0.0
+      },
+      "kwin_cpu_pct": {
+        "mean": 0.033334624429683,
+        "min": 0.0,
+        "max": 1.0000876156761196,
+        "stdev": 0.18102734638391926
+      },
+      "kwin_rss_mib": {
+        "mean": 547.41015625,
+        "min": 547.41015625,
+        "max": 547.41015625,
+        "stdev": 0.0
+      },
+      "plasma_cpu_pct": {
+        "mean": 0.7499902266473172,
+        "min": 0.0,
+        "max": 1.9999796982102942,
+        "stdev": 0.6277300176076221
+      },
+      "plasma_rss_mib": {
+        "mean": 828.74609375,
+        "min": 828.74609375,
+        "max": 828.74609375,
+        "stdev": 0.0
+      },
+      "consumer_cpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "consumer_rss_mib": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      }
+    },
+    "S0-run2": {
+      "samples": 60,
+      "start": 19474.392443365,
+      "end": 19534.392443695,
+      "gpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "encoder_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "power_w": {
+        "mean": 22.1525,
+        "min": 21.44,
+        "max": 22.68,
+        "stdev": 0.2599519186311191
+      },
+      "gpu_mem_mib": {
+        "mean": 3362.0,
+        "min": 3362.0,
+        "max": 3362.0,
+        "stdev": 0.0
+      },
+      "kwin_cpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "kwin_rss_mib": {
+        "mean": 547.41015625,
+        "min": 547.41015625,
+        "max": 547.41015625,
+        "stdev": 0.0
+      },
+      "plasma_cpu_pct": {
+        "mean": 0.85000315299444,
+        "min": 0.0,
+        "max": 2.000196689341199,
+        "stdev": 0.7324295223539972
+      },
+      "plasma_rss_mib": {
+        "mean": 828.74609375,
+        "min": 828.74609375,
+        "max": 828.74609375,
+        "stdev": 0.0
+      },
+      "consumer_cpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "consumer_rss_mib": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      }
+    },
+    "S1-run1": {
+      "samples": 60,
+      "start": 19549.491182847,
+      "end": 19609.491181195,
+      "gpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "encoder_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "power_w": {
+        "mean": 21.741333333333333,
+        "min": 21.09,
+        "max": 22.42,
+        "stdev": 0.2988025064371237
+      },
+      "gpu_mem_mib": {
+        "mean": 3550.0,
+        "min": 3550.0,
+        "max": 3550.0,
+        "stdev": 0.0
+      },
+      "kwin_cpu_pct": {
+        "mean": 0.016668575901983326,
+        "min": 0.0,
+        "max": 1.0001145541189995,
+        "stdev": 0.12911423374675138
+      },
+      "kwin_rss_mib": {
+        "mean": 547.41015625,
+        "min": 547.41015625,
+        "max": 547.41015625,
+        "stdev": 0.0
+      },
+      "plasma_cpu_pct": {
+        "mean": 0.5333351628400079,
+        "min": 0.0,
+        "max": 2.0002996568934055,
+        "stdev": 0.6234750907930626
+      },
+      "plasma_rss_mib": {
+        "mean": 828.74609375,
+        "min": 828.74609375,
+        "max": 828.74609375,
+        "stdev": 0.0
+      },
+      "consumer_cpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "consumer_rss_mib": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      }
+    },
+    "S1-run2": {
+      "samples": 60,
+      "start": 19619.513251638,
+      "end": 19679.513315468,
+      "gpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "encoder_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "power_w": {
+        "mean": 20.888833333333334,
+        "min": 20.1,
+        "max": 21.54,
+        "stdev": 0.35284361382800866
+      },
+      "gpu_mem_mib": {
+        "mean": 3550.0,
+        "min": 3550.0,
+        "max": 3550.0,
+        "stdev": 0.0
+      },
+      "kwin_cpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "kwin_rss_mib": {
+        "mean": 547.41015625,
+        "min": 547.41015625,
+        "max": 547.41015625,
+        "stdev": 0.0
+      },
+      "plasma_cpu_pct": {
+        "mean": 0.4666544103297619,
+        "min": 0.0,
+        "max": 2.000061289874967,
+        "stdev": 0.5956347794116187
+      },
+      "plasma_rss_mib": {
+        "mean": 828.74609375,
+        "min": 828.74609375,
+        "max": 828.74609375,
+        "stdev": 0.0
+      },
+      "consumer_cpu_pct": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      },
+      "consumer_rss_mib": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "stdev": 0.0
+      }
+    }
+  },
+  "fps": {}
+}

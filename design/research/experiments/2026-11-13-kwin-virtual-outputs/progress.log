@@ -1,0 +1,13 @@
+2026-11-13T03:59:45 S0 run 1: 10 s warmup, then 60 s samples
+2026-11-13T04:00:55 S0 run 1 complete
+2026-11-13T04:00:55 S0 run 2: 10 s warmup, then 60 s samples
+2026-11-13T04:02:05 S0 run 2 complete
+2026-11-13T04:02:10 Test window count 11
+2026-11-13T04:02:10 S1 run 1: 10 s warmup, then 60 s samples
+2026-11-13T04:03:20 S1 run 1 complete
+2026-11-13T04:03:20 S1 run 2: 10 s warmup, then 60 s samples
+2026-11-13T04:04:30 S1 run 2 complete
+2026-11-13T04:04:34 FAILED ['qdbus6', 'org.kde.KWin', '/Scripting/Script0', 'org.kde.kwin.Script.run']Error: org.freedesktop.DBus.Error.NoReply
+Remote peer disconnected
+
+2026-11-13T04:04:34 Cleanup started

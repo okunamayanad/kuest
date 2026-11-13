@@ -1,0 +1,13 @@
+S0 run 1: 10 s warmup, then 60 s samples
+S0 run 1 complete
+S0 run 2: 10 s warmup, then 60 s samples
+S0 run 2 complete
+Test window count 11
+S1 run 1: 10 s warmup, then 60 s samples
+S1 run 1 complete
+S1 run 2: 10 s warmup, then 60 s samples
+S1 run 2 complete
+FAILED ['qdbus6', 'org.kde.KWin', '/Scripting/Script0', 'org.kde.kwin.Script.run']Error: org.freedesktop.DBus.Error.NoReply
+Remote peer disconnected
+
+Cleanup started

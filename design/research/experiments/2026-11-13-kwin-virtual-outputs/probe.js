@@ -1,0 +1,1 @@
+print('KUESTPROBE '+JSON.stringify({screens:workspace.screens.map(o=>({name:o.name,x:o.geometry.x,y:o.geometry.y,w:o.geometry.width,h:o.geometry.height})),cursor:workspace.cursorPos,windows:workspace.windowList().map(w=>({pid:w.pid,title:w.caption,id:String(w.internalId)}))}));

@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-11-13T17:18:15.403733+03:00",
+  "restored_from_original_backup": [
+    ".config/kwinoutputconfig.json",
+    ".config/plasma-org.kde.plasma.desktop-appletsrc"
+  ],
+  "plasmashell_stopped_during_applet_restore": true,
+  "not_restored": {
+    ".config/kwinrc": "Changed since backup; no virtual output entries. Preserved.",
+    ".config/plasmashellrc": "Identical to backup.",
+    ".local/share/kscreen": "Absent before and after."
+  },
+  "prior_cleanup": "Started at 04:04:34; did not complete after KWin crash. No experiment processes remain in current boot.",
+  "kwin_restart": "Automatic wrapper restart following SIGSEGV, not an agent restart command."
+}

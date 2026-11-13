@@ -1,0 +1,31 @@
+Fri Nov 13 03:59:45 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4080        Off |   00000000:01:00.0 Off |                  N/A |
+|  0%   35C    P8             20W /  320W |    3362MiB /  16376MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1914    C+G   /usr/bin/kwin_wayland                   104MiB |
+|    0   N/A  N/A            1926      G   /usr/bin/plasmashell                     81MiB |
+|    0   N/A  N/A            2065      G   ...it-kde-authentication-agent-1          5MiB |
+|    0   N/A  N/A            2073      G   /usr/bin/Xwayland                         4MiB |
+|    0   N/A  N/A            2371      G   /usr/lib/xdg-desktop-portal-kde           5MiB |
+|    0   N/A  N/A           18947    C+G   ...rack-uuid=3190708988185955192        920MiB |
+|    0   N/A  N/A           46823      G   ...l/share/Steam/steamrt64/steam          7MiB |
+|    0   N/A  N/A           46845      G   ./steamwebhelper                         33MiB |
+|    0   N/A  N/A           46876      G   ...team/steamrt64/steamwebhelper         42MiB |
+|    0   N/A  N/A           51341    C+G   ...rack-uuid=3190708988185955192        136MiB |
+|    0   N/A  N/A           64502      G   /usr/lib/kscreenlocker_greet             37MiB |
+|    0   N/A  N/A           66750    C+G   /opt/t3code-nightly-bin/t3code         1699MiB |
++-----------------------------------------------------------------------------------------+

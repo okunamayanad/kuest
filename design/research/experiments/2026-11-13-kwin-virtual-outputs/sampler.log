@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/spike-sampler.py", line 9, in <module>
+    time.sleep(.1);t=time.monotonic();c=cpu();w.writerow([t,(c-prev)/(t-last)*100]);last=t;prev=c;f.flush()
+                                        ~~~^^
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/spike-sampler.py", line 5, in cpu
+    s=pathlib.Path(f'/proc/{pid}/stat').read_text().rsplit(')',1)[1].split();return (int(s[11])+int(s[12]))/clk
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/1914/stat'

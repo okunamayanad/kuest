@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/experiment.py", line 197, in <module>
+    try:main()
+        ~~~~^^
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/experiment.py", line 123, in main
+    client=Client();client.add(0,'KUEST-A',5120,2400);time.sleep(3);d=place('A')
+                                                                      ~~~~~^^^^^
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/experiment.py", line 82, in place
+    return js(body+'}')
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/experiment.py", line 19, in js
+    cmd(['qdbus6','org.kde.KWin','/Scripting/Script'+i,'org.kde.kwin.Script.run'])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/baran/.t3/projects/kuest/design/research/experiments/2026-11-13-kwin-virtual-outputs/experiment.py", line 10, in cmd
+    if check and r.returncode:raise RuntimeError(str(a)+r.stdout+r.stderr)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ['qdbus6', 'org.kde.KWin', '/Scripting/Script0', 'org.kde.kwin.Script.run']Error: org.freedesktop.DBus.Error.NoReply
+Remote peer disconnected
+
