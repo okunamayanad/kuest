@@ -47,6 +47,9 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 - **Place virtual outputs far from the real monitors, with a gap.** KWin keeps the gap.
   - **Tested:** next to the monitor, the mouse wanders onto them. With a gap, it can't, including when dragging windows ([test](research/2026-11-13-cursor-gap-test.md)).
 - **Our KWin script keeps kuest windows on their own outputs** and keeps other windows off them.
+  - **Snap-back:** if any window lands on the wrong output (e.g. through a "move to next screen" shortcut), the script moves it back. No separate testing is needed beyond the script's own tests.
+- **Removing an output works like unplugging a monitor:** the windows go to the remaining monitors.
+  - KWin sends them to the **nearest** output, which could be another virtual output. So **the script moves a window to its destination itself** (the real monitor, or minimized) **before** removing its output, rather than relying on KWin.
 - **Clean up after ourselves:** every new output leaves entries behind, and kuest must remove them when the outputs go away:
   - a Plasma desktop containment in `plasma-org.kde.plasma.desktop-appletsrc`
   - an entry in `kwinoutputconfig.json`
@@ -73,7 +76,6 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 
 ## ❓ Open questions
 - **Frames can stay on the GPU** (DMA-BUF → GL → NVENC), and typical loads hold 60 fps ([test](research/2026-11-13-zero-copy-kwin-nvenc.md)). **But 11 windows all animating drop to ~29 fps, because KWin runs out of CPU.** How do we budget frame rates? See [ideas/frame-rate-budget.md](ideas/frame-rate-budget.md).
-- **Where do windows go when their virtual output is removed?** And can "move to next screen" shortcuts still send windows to virtual outputs?
 - **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
 
 ## 🧪 Facts we still need to test on a real Quest
