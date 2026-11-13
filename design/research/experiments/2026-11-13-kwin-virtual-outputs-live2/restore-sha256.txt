@@ -1,0 +1,4 @@
+f7040bbaf13d1129aaaf5682c8890ba75af932d57924bcf273c4ff8d71c77fb1  /home/baran/.config/kwinoutputconfig.json
+a2edd55f424d0e35d27cd18b96963eb4a15067d87f047b3883ac5a91089c167b  /home/baran/.config/kwinrc
+a48dbb8a7240b00e6934feb4fb83432d70a765e26bd2d944b4e71fc97b8ea2d4  /home/baran/.config/plasma-org.kde.plasma.desktop-appletsrc
+150541bfeb402ce034183e6ed73d9479798b7b97168a2bb8f2b3e78ac7ea069b  /home/baran/.config/plasmashellrc

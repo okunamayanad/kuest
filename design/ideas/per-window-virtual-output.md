@@ -26,7 +26,13 @@ Each Quest window gets its own virtual screen, sized exactly to that window.
   - New outputs are placed adjacent, to the right.
 - **Live test** ([report](../research/2026-11-13-kwin-virtual-output-performance.md)): **failed.** A bug in our test script crashed KWin. The A vs. B cost is **still unmeasured.**
   - **Lesson:** `workspace.screens` names virtual outputs `Virtual-<name>`, and passing an invalid output to `sendClientToScreen` crashes KWin. Always validate it.
-  - **Next time, run it in a nested KWin** (which supports virtual outputs), not the live session.
+  - A nested KWin **doesn't work** for this: virtual outputs never show up in `workspace.screens` ([report](../research/2026-11-13-kwin-virtual-output-performance-nested.md)).
+- **Live test, run 2** ([report](../research/2026-11-13-kwin-virtual-output-performance-live.md)): no crash.
+  - **B costs only a little more than A:** KWin CPU 58% → 64%, GPU 34% → 29%, power 42 → 45 W, NVENC about the same.
+  - **Adding or removing an output takes ~13–16 ms**, which is fine for occasional use.
+  - **A gap between outputs is kept** (an output at 10000,0 stayed there). Whether the cursor can cross is still unknown.
+  - **Plasma adds a desktop containment per output** to `plasma-org.kde.plasma.desktop-appletsrc`. kuest must clean these up, or they pile up.
+  - ⚠️ **Capture only reached 12–20 fps** with the test's system-memory consumer, and the DMA-BUF path stalled. That's a test-harness limit, not a verdict on A or B, but **kuest needs a working zero-copy DMA-BUF → NVENC path.** That's the next thing to prove.
 
 ## To check
 - Does Plasma put a wallpaper or a **panel (taskbar)** on each virtual screen? Research says virtual outputs are normal desktop outputs, so it probably tries.

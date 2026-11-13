@@ -1,0 +1,2 @@
+{"pipeline": "pipewiresrc name=src path=132 do-timestamp=true ! videoconvert ! video/x-raw,format=NV12 ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true"}
+{"error": "gst-stream-error-quark: Could not encode stream. (8)", "debug": "../gstreamer/subprojects/gst-plugins-bad/sys/nvcodec/gstnvencoder.cpp(1262): gst_nv_encoder_init_session (): /GstPipeline:pipeline0/GstNvH264Enc:nvh264enc0:\nFailed to open session"}

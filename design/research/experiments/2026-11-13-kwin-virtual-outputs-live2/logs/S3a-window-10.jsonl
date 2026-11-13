@@ -1,0 +1,4 @@
+{"pipeline": "pipewiresrc name=src path=110 do-timestamp=true ! videoconvert ! video/x-raw,format=NV12 ! nvh264enc preset=p1 tune=ultra-low-latency bitrate=6000 ! fakesink name=sink sync=false signal-handoffs=true"}
+{"t": 21505.666036118, "elapsed": 1.0925692679993517, "frames": 0, "fps": 0.0, "source_fps": 0.0, "max_gap_ms": 0}
+{"source_caps": "video/x-raw, format=(string)BGRA, interlace-mode=(string)progressive, width=(int)1280, height=(int)800, framerate=(fraction)0/1, max-framerate=(fraction)60/1"}
+{"error": "gst-stream-error-quark: Could not encode stream. (8)", "debug": "../gstreamer/subprojects/gst-plugins-bad/sys/nvcodec/gstnvencoder.cpp(1262): gst_nv_encoder_init_session (): /GstPipeline:pipeline0/GstNvH264Enc:nvh264enc0:\nFailed to open session"}

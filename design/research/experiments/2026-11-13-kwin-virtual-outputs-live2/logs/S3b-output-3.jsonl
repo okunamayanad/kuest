@@ -1,0 +1,2 @@
+{"pipeline": "pipewiresrc name=src path=318 do-timestamp=true ! fakesink name=sink sync=false signal-handoffs=true"}
+{"error": "gst-resource-error-quark: stream error: target not found (1)", "debug": "../pipewire/src/gst/gstpipewiresrc.c(940): on_state_changed (): /GstPipeline:pipeline0/GstPipeWireSrc:src"}

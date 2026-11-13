@@ -1,0 +1,22 @@
+2026-11-13T21:04:11+0300 FAILED no script result 
+2026-11-13T21:04:11+0300 cleanup started
+2026-11-13T21:04:11+0300 cleanup done
+2026-11-13T21:04:43+0300 FAILED Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+2026-11-13T21:04:43+0300 cleanup started
+2026-11-13T21:04:43+0300 cleanup done
+2026-11-13T21:05:03+0300 probe screens=[{"name": "DP-1", "x": 0, "y": 0, "w": 1920, "h": 1080}]
+2026-11-13T21:06:13+0300 S0-run1 complete
+2026-11-13T21:07:23+0300 S0-run2 complete
+2026-11-13T21:07:28+0300 probe screens=[{"name": "DP-1", "x": 0, "y": 0, "w": 1920, "h": 1080}]
+2026-11-13T21:08:38+0300 S1-run1 complete
+2026-11-13T21:09:48+0300 S1-run2 complete
+2026-11-13T21:09:52+0300 probe screens=[{"name": "DP-1", "x": 0, "y": 0, "w": 1920, "h": 1080}, {"name": "Virtual-KUEST-A", "x": 1920, "y": 0, "w": 5120, "h": 2400}]
+2026-11-13T21:11:08+0300 S2-run1 complete
+2026-11-13T21:12:18+0300 S2-run2 complete
+2026-11-13T21:12:23+0300 probe screens=[{"name": "DP-1", "x": 0, "y": 0, "w": 1920, "h": 1080}, {"name": "Virtual-KUEST-A", "x": 1920, "y": 0, "w": 5120, "h": 2400}, {"name": "Virtual-KUEST-B0", "x": 7040, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B1", "x": 8320, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B2", "x": 9600, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B3", "x": 10880, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B4", "x": 12160, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B5", "x": 13440, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B6", "x": 14720, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B7", "x": 16000, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B8", "x": 17280, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B9", "x": 18560, "y": 0, "w": 1280, "h": 800}, {"name": "Virtual-KUEST-B10", "x": 19840, "y": 0, "w": 1280, "h": 800}]
+2026-11-13T21:13:38+0300 S3a-run1 complete
+2026-11-13T21:14:48+0300 S3a-run2 complete
+2026-11-13T21:15:58+0300 S3b-run1 complete
+2026-11-13T21:17:08+0300 S3b-run2 complete
+2026-11-13T21:17:08+0300 cleanup started
+2026-11-13T21:17:09+0300 cleanup done
