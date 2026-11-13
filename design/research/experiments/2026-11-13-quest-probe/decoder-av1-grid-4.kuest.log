@@ -1,0 +1,13 @@
+         1794601363.053  5509  5509 I KUESTPROBE: {"ts":1794601363053,"event":"control_onResume"}
+         1794601363.109  5509  5509 I KUESTPROBE: {"ts":1794601363109,"event":"panel_onCreate","panel":0,"decode":true,"codec":"av1"}
+         1794601363.109  5509  5509 I KUESTPROBE: {"ts":1794601363109,"event":"panels_alive","count":1}
+         1794601363.110  5509  5509 I KUESTPROBE: {"ts":1794601363110,"event":"panel_onResume","panel":0}
+         1794601363.140  5509  5509 I KUESTPROBE: {"ts":1794601363139,"event":"surface_size","decoder":0,"widthPx":320,"heightPx":200,"density":1.25,"widthDp":256,"heightDp":160}
+         1794601363.140  5509  7451 I KUESTPROBE: {"ts":1794601363140,"event":"codec_creation_or_decode_failure","decoder":0,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601363.141  5509  5509 I KUESTPROBE: {"ts":1794601363141,"event":"surface_size","decoder":1,"widthPx":320,"heightPx":200,"density":1.25,"widthDp":256,"heightDp":160}
+         1794601363.142  5509  7452 I KUESTPROBE: {"ts":1794601363142,"event":"codec_creation_or_decode_failure","decoder":1,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601363.143  5509  5509 I KUESTPROBE: {"ts":1794601363143,"event":"surface_size","decoder":2,"widthPx":320,"heightPx":200,"density":1.25,"widthDp":256,"heightDp":160}
+         1794601363.144  5509  7453 I KUESTPROBE: {"ts":1794601363144,"event":"codec_creation_or_decode_failure","decoder":2,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601363.144  5509  5509 I KUESTPROBE: {"ts":1794601363144,"event":"surface_size","decoder":3,"widthPx":320,"heightPx":200,"density":1.25,"widthDp":256,"heightDp":160}
+         1794601363.145  5509  7454 I KUESTPROBE: {"ts":1794601363144,"event":"codec_creation_or_decode_failure","decoder":3,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601363.167  5509  5509 I KUESTPROBE: {"ts":1794601363167,"event":"panel_windowFocus","panel":0,"hasFocus":true}

@@ -1,0 +1,52 @@
+         1794601333.410  5509  5509 I KUESTPROBE: {"ts":1794601333410,"event":"panel_onCreate","panel":49,"decode":true,"codec":"av1"}
+         1794601333.410  5509  5509 I KUESTPROBE: {"ts":1794601333410,"event":"panels_alive","count":12}
+         1794601333.412  5509  5509 I KUESTPROBE: {"ts":1794601333412,"event":"panel_onResume","panel":49}
+         1794601333.460  5509  5509 I KUESTPROBE: {"ts":1794601333460,"event":"surface_size","decoder":49,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601333.461  5509  7266 I KUESTPROBE: {"ts":1794601333461,"event":"codec_creation_or_decode_failure","decoder":49,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601333.468  5509  5509 I KUESTPROBE: {"ts":1794601333468,"event":"panel_onResume","panel":40}
+         1794601333.469  5509  5509 I KUESTPROBE: {"ts":1794601333469,"event":"panel_windowFocus","panel":48,"hasFocus":false}
+         1794601333.484  5509  5509 I KUESTPROBE: {"ts":1794601333484,"event":"surface_size","decoder":40,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601333.495  5509  5509 I KUESTPROBE: {"ts":1794601333495,"event":"panel_windowFocus","panel":49,"hasFocus":true}
+         1794601333.497  5509  7267 I KUESTPROBE: {"ts":1794601333497,"event":"codec_creation_or_decode_failure","decoder":40,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601333.661  5509  5509 I KUESTPROBE: {"ts":1794601333661,"event":"panel_onCreate","panel":50,"decode":true,"codec":"av1"}
+         1794601333.661  5509  5509 I KUESTPROBE: {"ts":1794601333661,"event":"panels_alive","count":13}
+         1794601333.663  5509  5509 I KUESTPROBE: {"ts":1794601333663,"event":"panel_onResume","panel":50}
+         1794601333.693  5509  5509 I KUESTPROBE: {"ts":1794601333693,"event":"surface_size","decoder":50,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601333.695  5509  7273 I KUESTPROBE: {"ts":1794601333695,"event":"codec_creation_or_decode_failure","decoder":50,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601333.701  5509  5509 I KUESTPROBE: {"ts":1794601333701,"event":"panel_windowFocus","panel":49,"hasFocus":false}
+         1794601333.702  5509  5509 I KUESTPROBE: {"ts":1794601333702,"event":"panel_onPause","panel":49}
+         1794601333.722  5509  5509 I KUESTPROBE: {"ts":1794601333722,"event":"panel_windowFocus","panel":50,"hasFocus":true}
+         1794601333.742  5509  5509 I KUESTPROBE: {"ts":1794601333742,"event":"panel_start_timeout","panel":51,"afterMs":5001}
+         1794601333.769  5509  5509 I KUESTPROBE: {"ts":1794601333769,"event":"panel_onPause","panel":50}
+         1794601333.781  5509  5509 I KUESTPROBE: {"ts":1794601333781,"event":"panel_onStop","panel":50}
+         1794601333.782  5509  5509 I KUESTPROBE: {"ts":1794601333782,"event":"panel_onDestroy","panel":50}
+         1794601333.782  5509  5509 I KUESTPROBE: {"ts":1794601333782,"event":"panels_alive","count":12}
+         1794601333.795  5509  5509 I KUESTPROBE: {"ts":1794601333795,"event":"panel_windowFocus","panel":48,"hasFocus":true}
+         1794601333.918  5509  5509 I KUESTPROBE: {"ts":1794601333917,"event":"panel_onCreate","panel":51,"decode":true,"codec":"av1"}
+         1794601333.918  5509  5509 I KUESTPROBE: {"ts":1794601333918,"event":"panels_alive","count":13}
+         1794601333.927  5509  5509 I KUESTPROBE: {"ts":1794601333927,"event":"panel_onResume","panel":51}
+         1794601333.971  5509  5509 I KUESTPROBE: {"ts":1794601333971,"event":"surface_size","decoder":51,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601333.974  5509  7278 I KUESTPROBE: {"ts":1794601333974,"event":"codec_creation_or_decode_failure","decoder":51,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601333.979  5509  5509 I KUESTPROBE: {"ts":1794601333979,"event":"panel_windowFocus","panel":48,"hasFocus":false}
+         1794601334.009  5509  5509 I KUESTPROBE: {"ts":1794601334008,"event":"panel_windowFocus","panel":51,"hasFocus":true}
+         1794601334.041  5509  5509 I KUESTPROBE: {"ts":1794601334041,"event":"panel_onStop","panel":49}
+         1794601334.042  5509  5509 I KUESTPROBE: {"ts":1794601334042,"event":"panel_onDestroy","panel":49}
+         1794601334.042  5509  5509 I KUESTPROBE: {"ts":1794601334042,"event":"panels_alive","count":12}
+         1794601334.151  5509  5509 I KUESTPROBE: {"ts":1794601334151,"event":"panel_onCreate","panel":52,"decode":true,"codec":"av1"}
+         1794601334.151  5509  5509 I KUESTPROBE: {"ts":1794601334151,"event":"panels_alive","count":13}
+         1794601334.154  5509  5509 I KUESTPROBE: {"ts":1794601334154,"event":"panel_onResume","panel":52}
+         1794601334.165  5509  5509 I KUESTPROBE: {"ts":1794601334165,"event":"panel_onPause","panel":51}
+         1794601334.194  5509  5509 I KUESTPROBE: {"ts":1794601334194,"event":"surface_size","decoder":52,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601334.195  5509  7283 I KUESTPROBE: {"ts":1794601334195,"event":"codec_creation_or_decode_failure","decoder":52,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601334.208  5509  5509 I KUESTPROBE: {"ts":1794601334208,"event":"panel_windowFocus","panel":51,"hasFocus":false}
+         1794601334.214  5509  5509 I KUESTPROBE: {"ts":1794601334214,"event":"panel_windowFocus","panel":52,"hasFocus":true}
+         1794601334.230  5509  5509 I KUESTPROBE: {"ts":1794601334230,"event":"panel_windowFocus","panel":52,"hasFocus":false}
+         1794601334.280  5509  5509 I KUESTPROBE: {"ts":1794601334280,"event":"panel_onPause","panel":52}
+         1794601334.294  5509  5509 I KUESTPROBE: {"ts":1794601334294,"event":"panel_onStop","panel":52}
+         1794601334.297  5509  5509 I KUESTPROBE: {"ts":1794601334297,"event":"panel_onDestroy","panel":52}
+         1794601334.297  5509  5509 I KUESTPROBE: {"ts":1794601334297,"event":"panels_alive","count":12}
+         1794601334.325  5509  5509 I KUESTPROBE: {"ts":1794601334325,"event":"panel_onStop","panel":51}
+         1794601334.325  5509  5509 I KUESTPROBE: {"ts":1794601334325,"event":"panel_onDestroy","panel":51}
+         1794601334.325  5509  5509 I KUESTPROBE: {"ts":1794601334325,"event":"panels_alive","count":11}
+         1794601334.395  5509  5509 I KUESTPROBE: {"ts":1794601334394,"event":"panel_windowFocus","panel":48,"hasFocus":true}
+         1794601335.251  5509  5509 I KUESTPROBE: {"ts":1794601335251,"event":"panel_start_timeout","panel":52,"afterMs":5000}

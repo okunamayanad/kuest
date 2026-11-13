@@ -1,0 +1,8 @@
+# Full device logcat dumps, raw screenshots and device property/activity dumps: kept locally only
+*.png
+*.log
+!*.kuest.log
+!*.system.log
+getprop.txt
+activities.txt
+window.txt

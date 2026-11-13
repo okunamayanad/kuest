@@ -1,0 +1,24 @@
+         1794600860.734 31742 31742 I KUESTPROBE: {"ts":1794600860734,"event":"panel_start_requested","panel":83,"decode":true,"codec":"hevc"}
+         1794600862.242 31742 31742 I KUESTPROBE: {"ts":1794600862242,"event":"panel_start_requested","panel":84,"decode":true,"codec":"hevc"}
+         1794600863.743 31742 31742 I KUESTPROBE: {"ts":1794600863742,"event":"control_onResume"}
+         1794600863.758 31742 31742 I KUESTPROBE: {"ts":1794600863758,"event":"panel_onCreate","panel":81,"decode":true,"codec":"hevc"}
+         1794600863.758 31742 31742 I KUESTPROBE: {"ts":1794600863758,"event":"panels_alive","count":1}
+         1794600863.760 31742 31742 I KUESTPROBE: {"ts":1794600863760,"event":"panel_onResume","panel":81}
+         1794600863.784 31742 31742 I KUESTPROBE: {"ts":1794600863784,"event":"panel_onCreate","panel":82,"decode":true,"codec":"hevc"}
+         1794600863.784 31742 31742 I KUESTPROBE: {"ts":1794600863784,"event":"panels_alive","count":2}
+         1794600863.785 31742 31742 I KUESTPROBE: {"ts":1794600863785,"event":"panel_onResume","panel":82}
+         1794600863.803 31742 31742 I KUESTPROBE: {"ts":1794600863803,"event":"panel_onCreate","panel":83,"decode":true,"codec":"hevc"}
+         1794600863.803 31742 31742 I KUESTPROBE: {"ts":1794600863803,"event":"panels_alive","count":3}
+         1794600863.804 31742 31742 I KUESTPROBE: {"ts":1794600863804,"event":"panel_onResume","panel":83}
+         1794600863.821 31742 31742 I KUESTPROBE: {"ts":1794600863821,"event":"panel_onCreate","panel":84,"decode":true,"codec":"hevc"}
+         1794600863.822 31742 31742 I KUESTPROBE: {"ts":1794600863821,"event":"panels_alive","count":4}
+         1794600863.823 31742 31742 I KUESTPROBE: {"ts":1794600863823,"event":"panel_onResume","panel":84}
+         1794600863.841 31742 31742 I KUESTPROBE: {"ts":1794600863840,"event":"surface_size","decoder":81,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794600863.841 31742  4083 I KUESTPROBE: {"ts":1794600863841,"event":"codec_creation_or_decode_failure","decoder":81,"codec":"hevc","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794600863.855 31742 31742 I KUESTPROBE: {"ts":1794600863855,"event":"surface_size","decoder":82,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794600863.856 31742  4084 I KUESTPROBE: {"ts":1794600863856,"event":"codec_creation_or_decode_failure","decoder":82,"codec":"hevc","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794600863.873 31742 31742 I KUESTPROBE: {"ts":1794600863872,"event":"surface_size","decoder":83,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794600863.874 31742  4086 I KUESTPROBE: {"ts":1794600863874,"event":"codec_creation_or_decode_failure","decoder":83,"codec":"hevc","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794600863.888 31742 31742 I KUESTPROBE: {"ts":1794600863888,"event":"surface_size","decoder":84,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794600863.889 31742  4087 I KUESTPROBE: {"ts":1794600863889,"event":"codec_creation_or_decode_failure","decoder":84,"codec":"hevc","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794600863.914 31742 31742 I KUESTPROBE: {"ts":1794600863914,"event":"panel_windowFocus","panel":84,"hasFocus":true}

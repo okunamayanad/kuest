@@ -1,0 +1,13 @@
+         1794601644.521  8742  8813 I KUESTPROBE: {"ts":1794601644520,"event":"decode_fps","decoder":1,"codec":"h264","fps":125.87064676616916,"frames":253,"droppedLate":217}
+         1794601645.523  8742  8813 I KUESTPROBE: {"ts":1794601645522,"event":"decode_fps","decoder":1,"codec":"h264","fps":133.46613545816734,"frames":402,"droppedLate":366}
+         1794601646.527  8742  8813 I KUESTPROBE: {"ts":1794601646526,"event":"decode_fps","decoder":1,"codec":"h264","fps":135.9561752988048,"frames":546,"droppedLate":510}
+         1794601647.532  8742  8813 I KUESTPROBE: {"ts":1794601647532,"event":"decode_fps","decoder":1,"codec":"h264","fps":137.59458383114298,"frames":691,"droppedLate":564}
+         1794601648.538  8742  8813 I KUESTPROBE: {"ts":1794601648537,"event":"decode_fps","decoder":1,"codec":"h264","fps":138.70914219346275,"frames":836,"droppedLate":564}
+         1794601649.539  8742  8813 I KUESTPROBE: {"ts":1794601649538,"event":"decode_fps","decoder":1,"codec":"h264","fps":139.28012519561815,"frames":979,"droppedLate":564}
+         1794601650.548  8742  8813 I KUESTPROBE: {"ts":1794601650547,"event":"decode_fps","decoder":1,"codec":"h264","fps":139.35548090083364,"frames":1120,"droppedLate":621}
+         1794601651.549  8742  8813 I KUESTPROBE: {"ts":1794601651549,"event":"decode_fps","decoder":1,"codec":"h264","fps":140.51781367559195,"frames":1270,"droppedLate":701}
+         1794601652.552  8742  8813 I KUESTPROBE: {"ts":1794601652551,"event":"decode_fps","decoder":1,"codec":"h264","fps":138.6316103973708,"frames":1392,"droppedLate":701}
+         1794601653.558  8742  8813 I KUESTPROBE: {"ts":1794601653557,"event":"decode_fps","decoder":1,"codec":"h264","fps":139.58540780302346,"frames":1542,"droppedLate":701}
+         1794601654.560  8742  8813 I KUESTPROBE: {"ts":1794601654559,"event":"decode_fps","decoder":1,"codec":"h264","fps":140,"frames":1687,"droppedLate":701}
+         1794601655.561  8742  8813 I KUESTPROBE: {"ts":1794601655560,"event":"decode_fps","decoder":1,"codec":"h264","fps":140.22988505747125,"frames":1830,"droppedLate":701}
+         1794601656.577  8742  8813 I KUESTPROBE: {"ts":1794601656575,"event":"decode_fps","decoder":1,"codec":"h264","fps":140.56167792392463,"frames":1977,"droppedLate":701}

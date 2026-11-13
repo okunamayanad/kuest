@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <application android:theme="@style/AppTheme" android:label="Kuest Probe" android:resizeableActivity="true" android:supportsRtl="true">
+  <activity android:name=".PanelActivity" android:exported="false" android:launchMode="standard" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density" android:resizeableActivity="true">
+   <layout android:defaultWidth="1280dp" android:defaultHeight="800dp" android:minWidth="320dp" android:minHeight="240dp" />
+  </activity>
+  <activity android:name=".ControlActivity" android:exported="true" android:launchMode="singleTop" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+   <layout android:defaultWidth="1280dp" android:defaultHeight="800dp" android:minWidth="480dp" android:minHeight="400dp" />
+  </activity>
+ </application>
+</manifest>

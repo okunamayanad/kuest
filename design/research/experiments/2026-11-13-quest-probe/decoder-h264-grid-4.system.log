@@ -1,0 +1,291 @@
+         1794600689.104  1543  6431 W ActivityTaskManager: callingPackage for (uid=2000, pid=3018) has no WPC
+         1794600689.105  1543  6431 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.kuest.probe/.ControlActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+         1794600689.106  3454  3454 I [SEO] ShellSpatialWindowManagerService: onLaunchInVolumetricWindow has invoked on VolumetricWindowToken { scope = 1, token = android.os.BinderProxy@c79b091, persistableToken = e83a5b22-0ec2-4b74-bf47-0866eff8eaa5 }!ActivityOptions(196717308), mPackageName=null, mAnimationType=-1, mStartX=0, mStartY=0, mWidth=0, mHeight=0, mLaunchDisplayId=0
+         1794600689.111  1543  2153 W ActivityTaskManager: callingPackage for (uid=1000, pid=1543) is ambiguous: [android, com.android.providers.settings, com.android.server.telecom, com.android.location.fused]
+         1794600689.114  1543  2153 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.kuest.probe/.ControlActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (realCallingUid=1000) (BAL_ALLOW_PENDING_INTENT) result code=3
+         1794600689.117  3454  3676 I [SEO] DesktopPanelController: HandleEgocentricAppRelaunch panelId=93 component=dev.kuest.probe/dev.kuest.probe.ControlActivity displayEvo=1 recallEnabled=1 isAnchored=0 panelState=foreground fromExternalWindowManager=0
+         1794600689.121  1543  6431 I ActivityTaskManager: START u0 {flg=0x18001000 cmp=dev.kuest.probe/.PanelActivity (has extras)} with LAUNCH_MULTIPLE from uid 10196 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+         1794600689.123  3454  3454 D [SEO] ShellSpatialWindowManagerService: Requesting placement of new volumetric window for ComponentInfo{dev.kuest.probe/dev.kuest.probe.PanelActivity} VolumetricWindowToken { scope = 1, token = android.os.BinderProxy@b0ec585, persistableToken = 3bca2e3e-3bd4-47c2-8cde-162cf492d994 } from ActivityInfo{f56cfda dev.kuest.probe.ControlActivity} VolumetricWindowToken { scope = 2, token = android.os.BinderProxy@c7e7546, persistableToken = e83a5b22-0ec2-4b74-bf47-0866eff8eaa5 }
+         1794600689.123  3454  3454 D [SEO] ShellSpatialWindowManagerService: Setup Activity Launch Environment for dev.kuest.probe/dev.kuest.probe.PanelActivity
+         1794600689.133  3454  3638 D [SEO] ShellSpatialWindowManagerService: Placing activity into new volumetric window
+         1794600689.133  3454  3638 D [SEO] ShellSpatialWindowManagerService: updatePackageCurrencyInLibrary aliasId is empty
+         1794600689.134  1543  1564 I VolumetricWindowManagerServiceImpl: Handling SWMS response: launch into NEW_VOLUMETRIC_WINDOW VolumetricWindowPlacementResponse { volumetricToken = VolumetricWindowToken { scope = 1, token = horizonos.view.VolumetricWindowToken$InternalVolumetricToken@154ca46, persistableToken = 3bca2e3e-3bd4-47c2-8cde-162cf492d994 }, pose = Pose { orientation = Vector4f { x = 0.0, y = 0.0, z = 0.0, w = 1.0 }, position = Vector3f { x = 0.0, y = 0.0, z = 0.0 } }, bounds = Extent3f { width = 0.1, height = 0.1, depth = 0.0 }, surfaceSize = 1x1, densityDpi = 0, visible = true } for launch request [ActivityInfo{92fb621 dev.kuest.probe.PanelActivity}]
+         1794600689.140  1543  1564 I VolumetricWindowManagerServiceImpl: addVolumetricWindow done: userId = 0, wct = d9d2934, vw type = 1, vw persistable token = 3bca2e3e-3bd4-47c2-8cde-162cf492d994, rootTaskId = 12534
+         1794600689.140  3454  3454 I [SEO] ShellSpatialWindowManagerService: onVolumetricWindowCreated has invoked on VolumetricWindowToken { scope = 1, token = android.os.BinderProxy@b0ec585, persistableToken = 3bca2e3e-3bd4-47c2-8cde-162cf492d994 }
+         1794600689.140  1543  1564 I VolumetricWindowManagerServiceImpl: addTaskVolumetricWindowLocked: taskId = 12534, VW = VolumetricWindowInfo { volumetricWindowToken = VolumetricWindowToken { scope = 1, token = horizonos.view.VolumetricWindowToken$InternalVolumetricToken@154ca46, persistableToken = 3bca2e3e-3bd4-47c2-8cde-162cf492d994 }, type = 1, bounds = Extent3f { width = 0.1, height = 0.1, depth = 0.0 }, pose = Pose { orientation = Vector4f { x = 0.0, y = 0.0, z = 0.0, w = 1.0 }, position = Vector3f { x = 0.0, y = 0.0, z = 0.0 } }, windowSize2d = Extent2i { width = 1600, height = 1000 }, densityDpi = 200, visible = true, active = true, drawn = false, persistable = false, singlePassCompositionEnabled = true, densityDpiOverride = 0, compositionFlags = 0, inView = false, windowFlags = 0, priorityHintInfo = PriorityHintInfo { windowPpd = 0.0, viewAngleSine = -1.0, visiblePercent = 1.0, distanceFromUser = 0.0, attentionZone = 0, eyeGazeDirectionDotProduct = -2.0, perceptibleVisibility = 0 }, taskInfo = null, presentation = VolumetricWindowPresentationInfo { controlBar = null }, layoutParams = null, children = [], shape = 1, cylinderInfo = null, alwaysOnTop = false, compositionType = 0, hzSpaceUuid = 3bca2e3e-3bd4-47c2-8cde-162cf492d994, topImmersive = false, name = null, parentToken = null, resizeConstraints = VolumetricWindowResizeConstraints{w=[320..1600] h=[500..960] aspect=[0.0..0.0] orient=0 freeResizeAllowed=true}, cornerShape = DEFAULT, relativeLayerOrder = 0 }, isSinglePassCompositionEnabled = true
+         1794600689.156  1543  1564 I ActivityTaskManager: START u0 {flg=0x18011100 cmp=dev.kuest.probe/.PanelActivity (has extras)} with LAUNCH_MULTIPLE from uid 10196 (realCallingUid=1000) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+         1794600689.176 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1.lambda$onVolumetricWindowContentChanged$0(VolumetricWindowManager.java:2509)
+         1794600689.176 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1$$ExternalSyntheticLambda0.accept(Unknown Source:4)
+         1794600689.176 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ListenerHolder$$ExternalSyntheticLambda1.accept(Unknown Source:2)
+         1794600689.179  1543  1563 V WindowManager: Sent Transition #1098 createdAt=11-13 23:11:29.150 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12535 displayId=0 isRunning=true baseIntent=Intent { flg=0x18011100 cmp=dev.kuest.probe/.PanelActivity } baseActivity=ComponentInfo{dev.kuest.probe/dev.kuest.probe.PanelActivity} topActivity=ComponentInfo{dev.kuest.probe/dev.kuest.probe.PanelActivity} origActivity=null realActivity=ComponentInfo{dev.kuest.probe/dev.kuest.probe.PanelActivity} numActivities=1 numActivitiesPerUser={0=1} lastActiveTime=85623507 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=400 minHeight=300 defaultMinSize=1 token=WCT{RemoteToken{9539cf7 Task{fc879a3 #12535 type=standard A=10196:dev.kuest.probe}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{774764 dev.kuest.probe.PanelActivity} launchCookies=[] telemetryLaunchIds=[] positionInParent=Point(0, 0) parentTaskId=12534 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden finishingActivityExitReason=0}, remoteTransition = null, displayChange = null }
+         1794600689.179  1543  1563 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+         1794600689.179  1543  1563 V WindowManager:     info={id=1098 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{9539cf7 Task{fc879a3 #12535 type=standard A=10196:dev.kuest.probe}}} m=OPEN f=NO_ANIMATION|MOVE_TO_TOP p=WCT{RemoteToken{d9d2934 Task{edfa407 #12534 type=standard}}} leash=Surface(name=Task=12535)/@0x6a17a1b sb=Rect(0, 0 - 1600, 1000) eb=Rect(0, 0 - 1600, 1000) d=0},{WCT{RemoteToken{d9d2934 Task{edfa407 #12534 type=standard}}} m=TO_FRONT f=TRANSLUCENT|NO_ANIMATION|MOVE_TO_TOP leash=Surface(name=Task=12534)/@0xcc69c2a sb=Rect(0, 0 - 1600, 1000) eb=Rect(0, 0 - 1600, 1000) d=0}]}
+         1794600689.181  1543  1563 V WindowManager: Finish Transition #1098: created at 11-13 23:11:29.150 collect-started=0.031ms request-sent=4.83ms started=7.46ms ready=7.449ms sent=28.746ms finished=30.795ms
+         1794600689.182  3454  3454 I [SEO] ShellSpatialWindowManagerService: onVolumetricWindowDrawn has invoked on VolumetricWindowToken { scope = 1, token = android.os.BinderProxy@b0ec585, persistableToken = 3bca2e3e-3bd4-47c2-8cde-162cf492d994 }
+         1794600689.183  3454  3454 I [SEO] ShellSpatialWindowManagerService:  CreateVolumetricWindowPanel for 3bca2e3e-3bd4-47c2-8cde-162cf492d994VolumetricWindowToken { scope = 1, token = android.os.BinderProxy@b0ec585, persistableToken = 3bca2e3e-3bd4-47c2-8cde-162cf492d994 } parent
+         1794600689.208  1543  1563 I ActivityTaskManager: Displayed dev.kuest.probe/.PanelActivity for user 0: +66ms
+         1794600689.217 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1.lambda$onVolumetricWindowContentChanged$0(VolumetricWindowManager.java:2509)
+         1794600689.217 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1$$ExternalSyntheticLambda0.accept(Unknown Source:4)
+         1794600689.217 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ListenerHolder$$ExternalSyntheticLambda1.accept(Unknown Source:2)
+         1794600689.221 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1.lambda$onVolumetricWindowContentChanged$0(VolumetricWindowManager.java:2509)
+         1794600689.221 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ContentListenerHolder$1$$ExternalSyntheticLambda0.accept(Unknown Source:4)
+         1794600689.221 24145 24204 E PresenceAPK(RichPresenceManagerModule): 	at horizonos.app.volumetricwindow.VolumetricWindowManager$ListenerHolder$$ExternalSyntheticLambda1.accept(Unknown Source:2)
+         1794600689.246  1543  4769 I LogicalDisplayMapper: Applying layout: [{dispId: 0(ON), displayGroupName: , addr: {port=146, model=0x40446da74f6028}, mThermalBrightnessThrottlingMapId: null, mRefreshRateZoneId: null, mLeadDisplayId: -1, mThermalRefreshRateThrottlingMapId: null}], Previous layout: [{dispId: 0(ON), displayGroupName: , addr: {port=146, model=0x40446da74f6028}, mThermalBrightnessThrottlingMapId: null, mRefreshRateZoneId: null, mLeadDisplayId: -1, mThermalRefreshRateThrottlingMapId: null}]
+         1794600689.247  1543  4769 I LogicalDisplayMapper: Adding new display: 178: DisplayInfo{"com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar12", displayId 178, displayGroupId 0, FLAG_PRIVATE, real 530 x 75, largest app 530 x 75, smallest app 530 x 75, appVsyncOff 0, presDeadline 16666666, mode 60160.0, defaultMode 601, modes [{id=601, width=530, height=75, fps=60.0, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state OFF, committedState UNKNOWN, type VIRTUAL, uniqueId "virtual:com.oculus.vrshell,10074,com.oculus.android_panel_app.AndroidPanelLayer-com.oculus.vrshell-controlbar12,0", app 530 x 75, density 200 (200.0 x 200.0) dpi, layerStack 178, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.oculus.vrshell (uid 10074), removeMode 1, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, installOrientation ROTATION_0, layoutLimitedRefreshRate null, hdrSdrRatio not_available, thermalRefreshRateThrottling {}, thermalBrightnessThrottlingDataId default}
+         1794600689.247  1543  4769 W BrightnessThrottler: DeviceConfig ThermalBrightnessThrottlingData is null
+         1794600689.255  1543  1564 I WindowManager: Override config changes=20005df8 {0.0 ?mcc0mnc ?localeList ?layoutDir sw60dp w424dp h60dp 200dpi smll land ?uimode ?night -touch -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 530, 75) mAppBounds=Rect(0, 0 - 530, 75) mMaxBounds=Rect(0, 0 - 530, 75) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} ?fontWeightAdjustment} for displayId=178
+         1794600689.259  1543  1564 V WindowManager: Content Recording: Display 178 state is now (1), so update recording?
+         1794600689.260  1543  1563 V WindowManager: Sent Transition #1099 createdAt=11-13 23:11:29.259 via request=TransitionRequestInfo { type = SLEEP, triggerTask = null, remoteTransition = null, displayChange = null }
+         1794600689.260  1543  1563 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+         1794600689.260  1543  1563 V WindowManager:     info={id=1099 t=SLEEP f=0x0 trk=0 r=[] c=[]}
+         1794600689.260  1543  1563 V WindowManager: Finish Transition #1099: created at 11-13 23:11:29.259 collect-started=0.022ms request-sent=0.085ms started=0.136ms ready=0.134ms sent=0.204ms finished=0.752ms
+         1794600689.287  1543  1564 V WindowManager: Content Recording: Display 178 state is now (2), so update recording?
+         1794600689.327  1543  1577 D SkinThermalStatusObserver: Updating votes, display already removed, display=177
+         1794600689.328  1543  1564 V WindowManager: Content Recording: Display 177 state is now (1), so update recording?
+         1794600689.827  1272  3043 D CCodec  : allocate(c2.android.mp3.decoder)
+         1794600689.827  1272  3043 I CCodec  : setting up 'default' as default (vendor) store
+         1794600689.829  1272  3043 I CCodec  : Created component [c2.android.mp3.decoder]
+         1794600689.830  1272  3043 D CCodecConfig: read media type: audio/mpeg
+         1794600689.838  1272  3043 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600689.838  1272  3043 D CCodecConfig: c2 config diff is Dict {
+         1794600689.838  1272  3043 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+         1794600689.838  1272  3043 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+         1794600689.838  1272  3043 D CCodecConfig:   c2::u32 input.delay.value = 0
+         1794600689.838  1272  3043 D CCodecConfig:   string input.media-type.value = "audio/mpeg"
+         1794600689.838  1272  3043 D CCodecConfig:   string output.media-type.value = "audio/raw"
+         1794600689.838  1272  3043 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+         1794600689.838  1272  3043 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+         1794600689.838  1272  3043 D CCodecConfig: }
+         1794600689.845  1272  3043 D MediaCodec: flushMediametrics
+         1794600689.845  1272  3043 D CCodec  : [c2.android.mp3.decoder] buffers are bound to CCodec for this session
+         1794600689.845  1272  3043 D CCodecConfig: no c2 equivalents for durationUs
+         1794600689.845  1272  3043 D CCodecConfig: no c2 equivalents for encoder-delay
+         1794600689.845  1272  3043 D CCodecConfig: no c2 equivalents for encoder-padding
+         1794600689.845  1272  3043 D CCodecConfig: no c2 equivalents for flags
+         1794600689.847  1272  3043 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 320000
+         1794600689.848  1272  3043 W Codec2Client: query -- param skipped: index = 1107298332.
+         1794600689.848  1272  3043 D CCodec  : encoding statistics level = 0
+         1794600689.848  1272  3043 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+         1794600689.848  1272  3043 D CCodec  :   int32_t bitrate = 320000
+         1794600689.848  1272  3043 D CCodec  :   int32_t channel-count = 2
+         1794600689.848  1272  3043 D CCodec  :   int32_t max-input-size = 8192
+         1794600689.848  1272  3043 D CCodec  :   string mime = "audio/mpeg"
+         1794600689.848  1272  3043 D CCodec  :   int32_t sample-rate = 44100
+         1794600689.848  1272  3043 D CCodec  : }
+         1794600689.848  1272  3043 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+         1794600689.848  1272  3043 D CCodec  :   int32_t channel-count = 2
+         1794600689.848  1272  3043 D CCodec  :   string mime = "audio/raw"
+         1794600689.848  1272  3043 D CCodec  :   int32_t sample-rate = 44100
+         1794600689.848  1272  3043 D CCodec  :   int32_t encoder-delay = 576
+         1794600689.848  1272  3043 D CCodec  :   int32_t encoder-padding = 1809
+         1794600689.848  1272  3043 D CCodec  :   int32_t android._config-pcm-encoding = 2
+         1794600689.848  1272  3043 D CCodec  : }
+         1794600689.848  1272  3043 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600689.848  1272  3043 I MediaCodec: MediaCodec will operate in async mode
+         1794600689.848  1272  3042 D MediaCodec: keep callback message for reclaim
+         1794600689.848  1272  3043 W Codec2Client: query -- param skipped: index = 1342179345.
+         1794600689.848  1272  3043 W Codec2Client: query -- param skipped: index = 2415921170.
+         1794600689.849  1272  3043 D CCodecBufferChannel: [c2.android.mp3.decoder#410] Created input block pool with allocatorID 16 => poolID 75 - OK (0)
+         1794600689.854  1272  3043 I CCodecBufferChannel: [c2.android.mp3.decoder#410] Created output block pool with allocatorID 16 => poolID 85 - OK
+         1794600689.855  1272  3043 D CCodecBufferChannel: [c2.android.mp3.decoder#410] Configured output block pool ids 85 => OK
+         1794600689.886  1272  3043 D CCodecBufferChannel: [c2.android.mp3.decoder#410] buffers after EOS ignored (0 us)
+         1794600690.044  1543  4797 D HorizonOsWindowManagerUtils: setFocusedWindowSync: window is already focused (ActivityRecord{f0344d2 u0 dev.kuest.probe/.PanelActivity t12535})
+         1794600690.255  1272  3042 D MediaCodec: flushMediametrics
+         1794600690.255  1272  3042 D MediaCodec: updateMediametrics(0xb400007b74cc1800) ttff: 32ms, ttff_os: 28ms, init: 14ms, configure: 3ms, start: 8ms, decode: 3ms, rendering: -1ms
+         1794600692.898  1272  3055 D CCodec  : allocate(c2.android.mp3.decoder)
+         1794600692.898  1272  3055 I CCodec  : setting up 'default' as default (vendor) store
+         1794600692.900  1272  3055 I CCodec  : Created component [c2.android.mp3.decoder]
+         1794600692.900  1272  3055 D CCodecConfig: read media type: audio/mpeg
+         1794600692.903  1272  3055 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600692.903  1272  3055 D CCodecConfig: c2 config diff is Dict {
+         1794600692.903  1272  3055 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+         1794600692.903  1272  3055 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+         1794600692.903  1272  3055 D CCodecConfig:   c2::u32 input.delay.value = 0
+         1794600692.903  1272  3055 D CCodecConfig:   string input.media-type.value = "audio/mpeg"
+         1794600692.903  1272  3055 D CCodecConfig:   string output.media-type.value = "audio/raw"
+         1794600692.903  1272  3055 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+         1794600692.903  1272  3055 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+         1794600692.903  1272  3055 D CCodecConfig: }
+         1794600692.903  1272  3055 D MediaCodec: flushMediametrics
+         1794600692.903  1272  3055 D CCodec  : [c2.android.mp3.decoder] buffers are bound to CCodec for this session
+         1794600692.903  1272  3055 D CCodecConfig: no c2 equivalents for durationUs
+         1794600692.903  1272  3055 D CCodecConfig: no c2 equivalents for encoder-delay
+         1794600692.903  1272  3055 D CCodecConfig: no c2 equivalents for encoder-padding
+         1794600692.903  1272  3055 D CCodecConfig: no c2 equivalents for flags
+         1794600692.904  1272  3055 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 320000
+         1794600692.904  1272  3055 W Codec2Client: query -- param skipped: index = 1107298332.
+         1794600692.904  1272  3055 D CCodec  : encoding statistics level = 0
+         1794600692.904  1272  3055 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+         1794600692.904  1272  3055 D CCodec  :   int32_t bitrate = 320000
+         1794600692.904  1272  3055 D CCodec  :   int32_t channel-count = 2
+         1794600692.904  1272  3055 D CCodec  :   int32_t max-input-size = 8192
+         1794600692.904  1272  3055 D CCodec  :   string mime = "audio/mpeg"
+         1794600692.904  1272  3055 D CCodec  :   int32_t sample-rate = 44100
+         1794600692.904  1272  3055 D CCodec  : }
+         1794600692.904  1272  3055 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+         1794600692.904  1272  3055 D CCodec  :   int32_t channel-count = 2
+         1794600692.904  1272  3055 D CCodec  :   string mime = "audio/raw"
+         1794600692.904  1272  3055 D CCodec  :   int32_t sample-rate = 44100
+         1794600692.904  1272  3055 D CCodec  :   int32_t encoder-delay = 576
+         1794600692.904  1272  3055 D CCodec  :   int32_t encoder-padding = 1809
+         1794600692.904  1272  3055 D CCodec  :   int32_t android._config-pcm-encoding = 2
+         1794600692.904  1272  3055 D CCodec  : }
+         1794600692.904  1272  3055 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600692.904  1272  3055 I MediaCodec: MediaCodec will operate in async mode
+         1794600692.904  1272  3052 D MediaCodec: keep callback message for reclaim
+         1794600692.905  1272  3055 W Codec2Client: query -- param skipped: index = 1342179345.
+         1794600692.905  1272  3055 W Codec2Client: query -- param skipped: index = 2415921170.
+         1794600692.905  1272  3055 D CCodecBufferChannel: [c2.android.mp3.decoder#213] Created input block pool with allocatorID 16 => poolID 76 - OK (0)
+         1794600692.906  1272  3055 I CCodecBufferChannel: [c2.android.mp3.decoder#213] Created output block pool with allocatorID 16 => poolID 86 - OK
+         1794600692.906  1272  3055 D CCodecBufferChannel: [c2.android.mp3.decoder#213] Configured output block pool ids 86 => OK
+         1794600692.924  1272  3055 D CCodecBufferChannel: [c2.android.mp3.decoder#213] buffers after EOS ignored (0 us)
+         1794600692.924  1272  3055 D CCodecBufferChannel: [c2.android.mp3.decoder#213] buffers after EOS ignored (0 us)
+         1794600693.291  1272  3052 D MediaCodec: flushMediametrics
+         1794600693.291  1272  3052 D MediaCodec: updateMediametrics(0xb400007b74cc1800) ttff: 12ms, ttff_os: 10ms, init: 5ms, configure: 0ms, start: 2ms, decode: 3ms, rendering: -1ms
+         1794600696.248  1272  3073 D CCodec  : allocate(c2.android.mp3.decoder)
+         1794600696.248  1272  3073 I CCodec  : setting up 'default' as default (vendor) store
+         1794600696.249  1272  3073 I CCodec  : Created component [c2.android.mp3.decoder]
+         1794600696.250  1272  3073 D CCodecConfig: read media type: audio/mpeg
+         1794600696.252  1272  3073 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600696.252  1272  3073 D CCodecConfig: c2 config diff is Dict {
+         1794600696.252  1272  3073 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+         1794600696.252  1272  3073 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+         1794600696.252  1272  3073 D CCodecConfig:   c2::u32 input.delay.value = 0
+         1794600696.252  1272  3073 D CCodecConfig:   string input.media-type.value = "audio/mpeg"
+         1794600696.252  1272  3073 D CCodecConfig:   string output.media-type.value = "audio/raw"
+         1794600696.252  1272  3073 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+         1794600696.252  1272  3073 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+         1794600696.252  1272  3073 D CCodecConfig: }
+         1794600696.253  1272  3073 D MediaCodec: flushMediametrics
+         1794600696.254  1272  3073 D CCodec  : [c2.android.mp3.decoder] buffers are bound to CCodec for this session
+         1794600696.254  1272  3073 D CCodecConfig: no c2 equivalents for durationUs
+         1794600696.254  1272  3073 D CCodecConfig: no c2 equivalents for encoder-delay
+         1794600696.254  1272  3073 D CCodecConfig: no c2 equivalents for encoder-padding
+         1794600696.254  1272  3073 D CCodecConfig: no c2 equivalents for flags
+         1794600696.254  1272  3073 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 320000
+         1794600696.255  1272  3073 W Codec2Client: query -- param skipped: index = 1107298332.
+         1794600696.255  1272  3073 D CCodec  : encoding statistics level = 0
+         1794600696.255  1272  3073 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+         1794600696.255  1272  3073 D CCodec  :   int32_t bitrate = 320000
+         1794600696.255  1272  3073 D CCodec  :   int32_t channel-count = 2
+         1794600696.255  1272  3073 D CCodec  :   int32_t max-input-size = 8192
+         1794600696.255  1272  3073 D CCodec  :   string mime = "audio/mpeg"
+         1794600696.255  1272  3073 D CCodec  :   int32_t sample-rate = 44100
+         1794600696.255  1272  3073 D CCodec  : }
+         1794600696.255  1272  3073 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+         1794600696.255  1272  3073 D CCodec  :   int32_t channel-count = 2
+         1794600696.255  1272  3073 D CCodec  :   string mime = "audio/raw"
+         1794600696.255  1272  3073 D CCodec  :   int32_t sample-rate = 44100
+         1794600696.255  1272  3073 D CCodec  :   int32_t encoder-delay = 576
+         1794600696.255  1272  3073 D CCodec  :   int32_t encoder-padding = 1809
+         1794600696.255  1272  3073 D CCodec  :   int32_t android._config-pcm-encoding = 2
+         1794600696.255  1272  3073 D CCodec  : }
+         1794600696.255  1272  3073 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600696.255  1272  3073 I MediaCodec: MediaCodec will operate in async mode
+         1794600696.255  1272  3072 D MediaCodec: keep callback message for reclaim
+         1794600696.256  1272  3073 W Codec2Client: query -- param skipped: index = 1342179345.
+         1794600696.256  1272  3073 W Codec2Client: query -- param skipped: index = 2415921170.
+         1794600696.257  1272  3073 D CCodecBufferChannel: [c2.android.mp3.decoder#816] Created input block pool with allocatorID 16 => poolID 77 - OK (0)
+         1794600696.257  1272  3073 I CCodecBufferChannel: [c2.android.mp3.decoder#816] Created output block pool with allocatorID 16 => poolID 87 - OK
+         1794600696.258  1272  3073 D CCodecBufferChannel: [c2.android.mp3.decoder#816] Configured output block pool ids 87 => OK
+         1794600696.278  1272  3073 D CCodecBufferChannel: [c2.android.mp3.decoder#816] buffers after EOS ignored (0 us)
+         1794600696.646  1272  3072 D MediaCodec: flushMediametrics
+         1794600696.646  1272  3072 D MediaCodec: updateMediametrics(0xb400007b74cc1800) ttff: 13ms, ttff_os: 11ms, init: 5ms, configure: 1ms, start: 4ms, decode: 1ms, rendering: -1ms
+         1794600697.391  1272  3091 D CCodec  : allocate(c2.android.mp3.decoder)
+         1794600697.391  1272  3091 I CCodec  : setting up 'default' as default (vendor) store
+         1794600697.398  1272  3091 I CCodec  : Created component [c2.android.mp3.decoder]
+         1794600697.399  1272  3091 D CCodecConfig: read media type: audio/mpeg
+         1794600697.401  1272  3091 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600697.401  1272  3091 D CCodecConfig: c2 config diff is Dict {
+         1794600697.401  1272  3091 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+         1794600697.401  1272  3091 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+         1794600697.401  1272  3091 D CCodecConfig:   c2::u32 input.delay.value = 0
+         1794600697.401  1272  3091 D CCodecConfig:   string input.media-type.value = "audio/mpeg"
+         1794600697.401  1272  3091 D CCodecConfig:   string output.media-type.value = "audio/raw"
+         1794600697.401  1272  3091 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+         1794600697.401  1272  3091 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+         1794600697.401  1272  3091 D CCodecConfig: }
+         1794600697.402  1272  3091 D MediaCodec: flushMediametrics
+         1794600697.403  1272  3091 D CCodec  : [c2.android.mp3.decoder] buffers are bound to CCodec for this session
+         1794600697.403  1272  3091 D CCodecConfig: no c2 equivalents for durationUs
+         1794600697.403  1272  3091 D CCodecConfig: no c2 equivalents for encoder-delay
+         1794600697.403  1272  3091 D CCodecConfig: no c2 equivalents for encoder-padding
+         1794600697.403  1272  3091 D CCodecConfig: no c2 equivalents for flags
+         1794600697.404  1272  3091 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 320000
+         1794600697.404  1272  3091 W Codec2Client: query -- param skipped: index = 1107298332.
+         1794600697.404  1272  3091 D CCodec  : encoding statistics level = 0
+         1794600697.404  1272  3091 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+         1794600697.404  1272  3091 D CCodec  :   int32_t bitrate = 320000
+         1794600697.404  1272  3091 D CCodec  :   int32_t channel-count = 2
+         1794600697.404  1272  3091 D CCodec  :   int32_t max-input-size = 8192
+         1794600697.404  1272  3091 D CCodec  :   string mime = "audio/mpeg"
+         1794600697.404  1272  3091 D CCodec  :   int32_t sample-rate = 44100
+         1794600697.404  1272  3091 D CCodec  : }
+         1794600697.404  1272  3091 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+         1794600697.404  1272  3091 D CCodec  :   int32_t channel-count = 2
+         1794600697.404  1272  3091 D CCodec  :   string mime = "audio/raw"
+         1794600697.404  1272  3091 D CCodec  :   int32_t sample-rate = 44100
+         1794600697.404  1272  3091 D CCodec  :   int32_t encoder-delay = 576
+         1794600697.404  1272  3091 D CCodec  :   int32_t encoder-padding = 1809
+         1794600697.404  1272  3091 D CCodec  :   int32_t android._config-pcm-encoding = 2
+         1794600697.404  1272  3091 D CCodec  : }
+         1794600697.404  1272  3091 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600697.405  1272  3091 I MediaCodec: MediaCodec will operate in async mode
+         1794600697.405  1272  3087 D MediaCodec: keep callback message for reclaim
+         1794600697.405  1272  3091 W Codec2Client: query -- param skipped: index = 1342179345.
+         1794600697.405  1272  3091 W Codec2Client: query -- param skipped: index = 2415921170.
+         1794600697.406  1272  3091 D CCodecBufferChannel: [c2.android.mp3.decoder#361] Created input block pool with allocatorID 16 => poolID 78 - OK (0)
+         1794600697.407  1272  3091 I CCodecBufferChannel: [c2.android.mp3.decoder#361] Created output block pool with allocatorID 16 => poolID 88 - OK
+         1794600697.407  1272  3091 D CCodecBufferChannel: [c2.android.mp3.decoder#361] Configured output block pool ids 88 => OK
+         1794600697.425  1272  3091 D CCodecBufferChannel: [c2.android.mp3.decoder#361] buffers after EOS ignored (0 us)
+         1794600697.794  1272  3087 D MediaCodec: flushMediametrics
+         1794600697.794  1272  3087 D MediaCodec: updateMediametrics(0xb400007b74cc1800) ttff: 19ms, ttff_os: 18ms, init: 11ms, configure: 2ms, start: 3ms, decode: 2ms, rendering: -1ms
+         1794600705.490  1272  3121 D CCodec  : allocate(c2.android.mp3.decoder)
+         1794600705.491  1272  3121 I CCodec  : setting up 'default' as default (vendor) store
+         1794600705.494  1272  3121 I CCodec  : Created component [c2.android.mp3.decoder]
+         1794600705.494  1272  3121 D CCodecConfig: read media type: audio/mpeg
+         1794600705.498  1272  3121 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600705.498  1272  3121 D CCodecConfig: c2 config diff is Dict {
+         1794600705.498  1272  3121 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+         1794600705.498  1272  3121 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 8192
+         1794600705.498  1272  3121 D CCodecConfig:   c2::u32 input.delay.value = 0
+         1794600705.498  1272  3121 D CCodecConfig:   string input.media-type.value = "audio/mpeg"
+         1794600705.498  1272  3121 D CCodecConfig:   string output.media-type.value = "audio/raw"
+         1794600705.498  1272  3121 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+         1794600705.498  1272  3121 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+         1794600705.498  1272  3121 D CCodecConfig: }
+         1794600705.499  1272  3121 D MediaCodec: flushMediametrics
+         1794600705.499  1272  3121 D CCodec  : [c2.android.mp3.decoder] buffers are bound to CCodec for this session
+         1794600705.499  1272  3121 D CCodecConfig: no c2 equivalents for durationUs
+         1794600705.499  1272  3121 D CCodecConfig: no c2 equivalents for encoder-delay
+         1794600705.499  1272  3121 D CCodecConfig: no c2 equivalents for encoder-padding
+         1794600705.499  1272  3121 D CCodecConfig: no c2 equivalents for flags
+         1794600705.499  1272  3121 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 320000
+         1794600705.499  1272  3121 W Codec2Client: query -- param skipped: index = 1107298332.
+         1794600705.499  1272  3121 D CCodec  : encoding statistics level = 0
+         1794600705.499  1272  3121 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+         1794600705.499  1272  3121 D CCodec  :   int32_t bitrate = 320000
+         1794600705.499  1272  3121 D CCodec  :   int32_t channel-count = 2
+         1794600705.499  1272  3121 D CCodec  :   int32_t max-input-size = 8192
+         1794600705.499  1272  3121 D CCodec  :   string mime = "audio/mpeg"
+         1794600705.499  1272  3121 D CCodec  :   int32_t sample-rate = 44100
+         1794600705.499  1272  3121 D CCodec  : }
+         1794600705.499  1272  3121 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+         1794600705.499  1272  3121 D CCodec  :   int32_t channel-count = 2
+         1794600705.499  1272  3121 D CCodec  :   string mime = "audio/raw"
+         1794600705.499  1272  3121 D CCodec  :   int32_t sample-rate = 44100
+         1794600705.499  1272  3121 D CCodec  :   int32_t encoder-delay = 576
+         1794600705.499  1272  3121 D CCodec  :   int32_t encoder-padding = 1809
+         1794600705.499  1272  3121 D CCodec  :   int32_t android._config-pcm-encoding = 2
+         1794600705.499  1272  3121 D CCodec  : }
+         1794600705.500  1272  3121 I CCodecConfig: query failed after returning 7 values (BAD_INDEX)
+         1794600705.500  1272  3121 I MediaCodec: MediaCodec will operate in async mode
+         1794600705.500  1272  3119 D MediaCodec: keep callback message for reclaim
+         1794600705.500  1272  3121 W Codec2Client: query -- param skipped: index = 1342179345.
+         1794600705.500  1272  3121 W Codec2Client: query -- param skipped: index = 2415921170.
+         1794600705.501  1272  3121 D CCodecBufferChannel: [c2.android.mp3.decoder#964] Created input block pool with allocatorID 16 => poolID 79 - OK (0)
+         1794600705.502  1272  3121 I CCodecBufferChannel: [c2.android.mp3.decoder#964] Created output block pool with allocatorID 16 => poolID 89 - OK
+         1794600705.502  1272  3121 D CCodecBufferChannel: [c2.android.mp3.decoder#964] Configured output block pool ids 89 => OK
+         1794600705.523  1272  3121 D CCodecBufferChannel: [c2.android.mp3.decoder#964] buffers after EOS ignored (0 us)
+         1794600705.891  1272  3119 D MediaCodec: flushMediametrics
+         1794600705.891  1272  3119 D MediaCodec: updateMediametrics(0xb400007b74cc1800) ttff: 18ms, ttff_os: 16ms, init: 8ms, configure: 0ms, start: 3ms, decode: 5ms, rendering: -1ms

@@ -1,0 +1,8 @@
+         1794601527.414  5509  5509 I KUESTPROBE: {"ts":1794601527413,"event":"panel_start_requested","panel":53,"decode":true,"codec":"h264_444"}
+         1794601527.414  5509  5509 I KUESTPROBE: {"ts":1794601527414,"event":"control_onResume"}
+         1794601527.473  5509  5509 I KUESTPROBE: {"ts":1794601527473,"event":"panel_onCreate","panel":53,"decode":true,"codec":"h264_444"}
+         1794601527.473  5509  5509 I KUESTPROBE: {"ts":1794601527473,"event":"panels_alive","count":1}
+         1794601527.475  5509  5509 I KUESTPROBE: {"ts":1794601527475,"event":"panel_onResume","panel":53}
+         1794601527.500  5509  5509 I KUESTPROBE: {"ts":1794601527500,"event":"surface_size","decoder":53,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601527.501  5509  8004 I KUESTPROBE: {"ts":1794601527501,"event":"codec_creation_or_decode_failure","decoder":53,"codec":"h264_444","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601527.528  5509  5509 I KUESTPROBE: {"ts":1794601527528,"event":"panel_windowFocus","panel":53,"hasFocus":true}

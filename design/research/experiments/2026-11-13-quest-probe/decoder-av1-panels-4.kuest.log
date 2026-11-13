@@ -1,0 +1,23 @@
+         1794601199.216  5509  5509 I KUESTPROBE: {"ts":1794601199216,"event":"panel_start_requested","panel":5,"decode":true,"codec":"av1"}
+         1794601200.717  5509  5509 I KUESTPROBE: {"ts":1794601200717,"event":"control_onResume"}
+         1794601200.736  5509  5509 I KUESTPROBE: {"ts":1794601200736,"event":"panel_onCreate","panel":2,"decode":true,"codec":"av1"}
+         1794601200.736  5509  5509 I KUESTPROBE: {"ts":1794601200736,"event":"panels_alive","count":1}
+         1794601200.737  5509  5509 I KUESTPROBE: {"ts":1794601200737,"event":"panel_onResume","panel":2}
+         1794601200.760  5509  5509 I KUESTPROBE: {"ts":1794601200760,"event":"panel_onCreate","panel":3,"decode":true,"codec":"av1"}
+         1794601200.761  5509  5509 I KUESTPROBE: {"ts":1794601200761,"event":"panels_alive","count":2}
+         1794601200.762  5509  5509 I KUESTPROBE: {"ts":1794601200762,"event":"panel_onResume","panel":3}
+         1794601200.785  5509  5509 I KUESTPROBE: {"ts":1794601200785,"event":"panel_onCreate","panel":4,"decode":true,"codec":"av1"}
+         1794601200.785  5509  5509 I KUESTPROBE: {"ts":1794601200785,"event":"panels_alive","count":3}
+         1794601200.787  5509  5509 I KUESTPROBE: {"ts":1794601200787,"event":"panel_onResume","panel":4}
+         1794601200.810  5509  5509 I KUESTPROBE: {"ts":1794601200810,"event":"panel_onCreate","panel":5,"decode":true,"codec":"av1"}
+         1794601200.810  5509  5509 I KUESTPROBE: {"ts":1794601200810,"event":"panels_alive","count":4}
+         1794601200.811  5509  5509 I KUESTPROBE: {"ts":1794601200811,"event":"panel_onResume","panel":5}
+         1794601200.830  5509  5509 I KUESTPROBE: {"ts":1794601200830,"event":"surface_size","decoder":2,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601200.831  5509  6340 I KUESTPROBE: {"ts":1794601200831,"event":"codec_creation_or_decode_failure","decoder":2,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601200.844  5509  5509 I KUESTPROBE: {"ts":1794601200844,"event":"surface_size","decoder":3,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601200.845  5509  6341 I KUESTPROBE: {"ts":1794601200844,"event":"codec_creation_or_decode_failure","decoder":3,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601200.861  5509  5509 I KUESTPROBE: {"ts":1794601200860,"event":"surface_size","decoder":4,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601200.861  5509  6343 I KUESTPROBE: {"ts":1794601200861,"event":"codec_creation_or_decode_failure","decoder":4,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601200.878  5509  5509 I KUESTPROBE: {"ts":1794601200878,"event":"surface_size","decoder":5,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601200.879  5509  6344 I KUESTPROBE: {"ts":1794601200879,"event":"codec_creation_or_decode_failure","decoder":5,"codec":"av1","error":"java.io.IOException: Failed to instantiate extractor."}
+         1794601200.942  5509  5509 I KUESTPROBE: {"ts":1794601200942,"event":"panel_windowFocus","panel":5,"hasFocus":true}

@@ -78,11 +78,17 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 - **Frames can stay on the GPU** (DMA-BUF → GL → NVENC), and typical loads hold 60 fps ([test](research/2026-11-13-zero-copy-kwin-nvenc.md)). **But 11 windows all animating drop to ~29 fps, because KWin runs out of CPU.** How do we budget frame rates? See [ideas/frame-rate-budget.md](ideas/frame-rate-budget.md).
 - **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
 
+## 🥽 Quest facts (tested 2026-11-13)
+- **Window limit:** one app can open panels until the **shared** 12-window limit, which counts other apps' windows too ([probe](research/2026-11-13-quest3-platform-probe.md)).
+- **Decoders:** 11–12 simultaneous 1280×800 60 fps streams. **AV1 has the most headroom** (12 at ~62 fps); H.264 and HEVC are about 11.
+- **4:4:4 video:** no frames decoded for H.264 or HEVC 4:4:4. Sharp text needs another approach (see [sharp-text](ideas/sharp-text.md)).
+- **Mouse:** arrives as a real mouse (`SOURCE_MOUSE`), with hover, left/right/middle click, vertical and horizontal scroll, and back/forward. **Back/forward arrive twice** (button state and key event). Logitech's extra buttons don't come through ([input test](research/2026-11-13-quest3-input-test.md)).
+
 ## 🧪 Facts we still need to test on a real Quest
-- How many windows **one app** can really open alongside other apps.
-- How many video decoders can run **at the same time**.
-- Exactly which Android events a Bluetooth mouse sends to a window: buttons, wheel, hover, cursor shapes.
-- Whether the full 3D view can be captured over adb for agent proofs.
+- **Hand-tracking and controller** event sources (the user saw a different source than the mouse, but the events weren't captured).
+- Whether the **cursor changes shape** (`PointerIcon`).
+- **Pointer capture** and **Bluetooth keyboard**.
+- Whether the full 3D view can be captured over adb for agent proofs (`adb exec-out screencap` worked for the probe's screenshots; the 3D view itself is untested).
 
 ## Proposed, not yet confirmed
 See [`ideas/`](ideas/). Main one: [tech stack](ideas/tech-stack.md).

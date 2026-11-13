@@ -1,0 +1,15 @@
+--------- beginning of main
+11-13 23:47:53.220 11017 16020 I KUESTPROBE: {"ts":1794602873220,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.33544475613067,"frames":1584,"droppedLate":738}
+11-13 23:47:54.230 11017 16020 I KUESTPROBE: {"ts":1794602874230,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.52043777464556,"frames":1731,"droppedLate":738}
+11-13 23:47:55.232 11017 16020 I KUESTPROBE: {"ts":1794602875232,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.53517568705504,"frames":1875,"droppedLate":738}
+11-13 23:47:56.235 11017 16020 I KUESTPROBE: {"ts":1794602876235,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.53760841746055,"frames":2019,"droppedLate":738}
+11-13 23:47:57.239 11017 16020 I KUESTPROBE: {"ts":1794602877239,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.67244010883272,"frames":2165,"droppedLate":738}
+11-13 23:47:58.238 11017 16020 I KUESTPROBE: {"ts":1794602878238,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.81728794573402,"frames":2311,"droppedLate":738}
+11-13 23:47:59.241 11017 16020 I KUESTPROBE: {"ts":1794602879241,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.68556701030928,"frames":2453,"droppedLate":738}
+11-13 23:48:00.241 11017 16020 I KUESTPROBE: {"ts":1794602880240,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.64763169544045,"frames":2596,"droppedLate":738}
+11-13 23:48:01.241 11017 16020 I KUESTPROBE: {"ts":1794602881240,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.71854026845637,"frames":2741,"droppedLate":738}
+11-13 23:48:02.244 11017 16020 I KUESTPROBE: {"ts":1794602882244,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.6612702366127,"frames":2884,"droppedLate":738}
+11-13 23:48:03.247 11017 16020 I KUESTPROBE: {"ts":1794602883247,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.7043362747889,"frames":3029,"droppedLate":738}
+11-13 23:48:04.255 11017 16020 I KUESTPROBE: {"ts":1794602884253,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.6786813982974,"frames":3173,"droppedLate":738}
+11-13 23:48:05.258 11017 16020 I KUESTPROBE: {"ts":1794602885257,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.75433125433125,"frames":3319,"droppedLate":738}
+11-13 23:48:06.259 11017 16020 I KUESTPROBE: {"ts":1794602886259,"event":"decode_fps","decoder":0,"codec":"av1","fps":143.71108343711083,"frames":3462,"droppedLate":738}

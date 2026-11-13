@@ -1,0 +1,7 @@
+         1794601693.927  8742  8742 I KUESTPROBE: {"ts":1794601693926,"event":"panel_start_requested","panel":4,"decode":true,"codec":"h264_444"}
+         1794601693.928  8742  8742 I KUESTPROBE: {"ts":1794601693927,"event":"control_onResume"}
+         1794601693.981  8742  8742 I KUESTPROBE: {"ts":1794601693980,"event":"panel_onCreate","panel":4,"decode":true,"codec":"h264_444"}
+         1794601693.981  8742  8742 I KUESTPROBE: {"ts":1794601693981,"event":"panels_alive","count":1}
+         1794601693.983  8742  8742 I KUESTPROBE: {"ts":1794601693983,"event":"panel_onResume","panel":4}
+         1794601694.004  8742  8742 I KUESTPROBE: {"ts":1794601694004,"event":"surface_size","decoder":4,"widthPx":1552,"heightPx":520,"density":1.25,"widthDp":1241.6,"heightDp":416}
+         1794601694.025  8742  8742 I KUESTPROBE: {"ts":1794601694025,"event":"panel_windowFocus","panel":4,"hasFocus":true}

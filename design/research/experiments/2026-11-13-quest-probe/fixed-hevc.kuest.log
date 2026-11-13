@@ -1,0 +1,13 @@
+         1794601661.649  8742  8998 I KUESTPROBE: {"ts":1794601661649,"event":"decode_fps","decoder":2,"codec":"hevc","fps":142.5012456402591,"frames":286,"droppedLate":270}
+         1794601662.654  8742  8998 I KUESTPROBE: {"ts":1794601662653,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.09428950863213,"frames":431,"droppedLate":415}
+         1794601663.663  8742  8998 I KUESTPROBE: {"ts":1794601663663,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.24794827157424,"frames":576,"droppedLate":560}
+         1794601664.663  8742  8998 I KUESTPROBE: {"ts":1794601664662,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.5968930491934,"frames":721,"droppedLate":584}
+         1794601665.664  8742  8998 I KUESTPROBE: {"ts":1794601665663,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.66384321541273,"frames":865,"droppedLate":584}
+         1794601666.667  8742  8998 I KUESTPROBE: {"ts":1794601666666,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.62989323843416,"frames":1009,"droppedLate":584}
+         1794601667.670  8742  8998 I KUESTPROBE: {"ts":1794601667669,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.7647938208546,"frames":1154,"droppedLate":696}
+         1794601668.671  8742  8998 I KUESTPROBE: {"ts":1794601668670,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.77492246344704,"frames":1298,"droppedLate":742}
+         1794601669.679  8742  8998 I KUESTPROBE: {"ts":1794601669679,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.682742128338,"frames":1442,"droppedLate":742}
+         1794601670.681  8742  8998 I KUESTPROBE: {"ts":1794601670680,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.77604638521473,"frames":1587,"droppedLate":742}
+         1794601671.680  8742  8998 I KUESTPROBE: {"ts":1794601671680,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.79465027413193,"frames":1731,"droppedLate":742}
+         1794601672.680  8742  8998 I KUESTPROBE: {"ts":1794601672680,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.81040036815463,"frames":1875,"droppedLate":742}
+         1794601673.683  8742  8998 I KUESTPROBE: {"ts":1794601673682,"event":"decode_fps","decoder":2,"codec":"hevc","fps":143.8034188034188,"frames":2019,"droppedLate":742}
