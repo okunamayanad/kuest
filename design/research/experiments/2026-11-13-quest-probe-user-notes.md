@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-13
+tags: [quest, horizon-os, input, window-management]
+---
 # What the user saw in the headset during the probe run (2026-11-13)
 
 The adb logs can't show these, so they're recorded by hand.

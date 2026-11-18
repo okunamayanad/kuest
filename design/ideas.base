@@ -1,0 +1,15 @@
+filters:
+  and:
+    - 'type == "idea"'
+    - '!file.inFolder("templates")'
+views:
+  - type: table
+    name: Ideas
+    groupBy:
+      property: note.status
+      direction: ASC
+    order:
+      - file.name
+      - note.status
+      - note.tags
+      - note.decided

@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [kwin, performance, capture, window-management]
+evidence: [tested, unknown]
+---
 # KWin virtual-output performance rerun in nested KWin — 2026-11-13
 
 ## Setup and isolation

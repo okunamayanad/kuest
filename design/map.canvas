@@ -1,0 +1,477 @@
+{
+  "nodes": [
+    {
+      "id": "76f18fb8d20c4a8d",
+      "type": "group",
+      "x": -50,
+      "y": -270,
+      "width": 500,
+      "height": 500,
+      "label": "Decided",
+      "color": "4"
+    },
+    {
+      "id": "3203cbab8e884804",
+      "type": "group",
+      "x": -1350,
+      "y": -1570,
+      "width": 500,
+      "height": 3500,
+      "label": "Ideas",
+      "color": "6"
+    },
+    {
+      "id": "e420c9d269898bc1",
+      "type": "group",
+      "x": 1250,
+      "y": -2070,
+      "width": 1050,
+      "height": 4500,
+      "label": "Research",
+      "color": "5"
+    },
+    {
+      "id": "be587c6fc5d417e1",
+      "type": "file",
+      "file": "design.md",
+      "x": 0,
+      "y": -200,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "e0a3027d561701e1",
+      "type": "file",
+      "file": "ideas/agent-tooling.md",
+      "x": -1300,
+      "y": -1500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "d89fdd94cfda07c7",
+      "type": "file",
+      "file": "ideas/frame-rate-budget.md",
+      "x": -1300,
+      "y": -1000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "f898102e600a70c6",
+      "type": "file",
+      "file": "ideas/minimize-details.md",
+      "x": -1300,
+      "y": -500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "d78a4016d01e3637",
+      "type": "file",
+      "file": "ideas/per-window-virtual-output.md",
+      "x": -1300,
+      "y": 0,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "3f59635420615dff",
+      "type": "file",
+      "file": "ideas/sharp-text.md",
+      "x": -1300,
+      "y": 500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "8eec679c8a2124b1",
+      "type": "file",
+      "file": "ideas/tech-stack.md",
+      "x": -1300,
+      "y": 1000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "0bbdf9afc24d9ffe",
+      "type": "file",
+      "file": "ideas/workspaces.md",
+      "x": -1300,
+      "y": 1500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "9b76fae9fbb1f838",
+      "type": "file",
+      "file": "research/2026-11-13-cursor-gap-test.md",
+      "x": 1300,
+      "y": -2000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "03c0be6f77148eb4",
+      "type": "file",
+      "file": "research/2026-11-13-horizon-os-windows-and-input.md",
+      "x": 1300,
+      "y": -1500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "04092c3a79fdb622",
+      "type": "file",
+      "file": "research/2026-11-13-kwin-as-host-compositor.md",
+      "x": 1300,
+      "y": -1000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "1a9fa5b306c3e36e",
+      "type": "file",
+      "file": "research/2026-11-13-kwin-virtual-output-performance-live.md",
+      "x": 1300,
+      "y": -500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "c10712d04a6d5c4f",
+      "type": "file",
+      "file": "research/2026-11-13-kwin-virtual-output-performance-nested.md",
+      "x": 1300,
+      "y": 0,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "f42c8680f1338a90",
+      "type": "file",
+      "file": "research/2026-11-13-kwin-virtual-output-performance.md",
+      "x": 1300,
+      "y": 500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "6c3a84e5cddbe11f",
+      "type": "file",
+      "file": "research/2026-11-13-kwin-virtual-outputs-code-review.md",
+      "x": 1300,
+      "y": 1000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "10abd1ce4994c718",
+      "type": "file",
+      "file": "research/2026-11-13-linux-per-window-streaming.md",
+      "x": 1300,
+      "y": 1500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "b45490412049aed2",
+      "type": "file",
+      "file": "research/2026-11-13-quest3-input-test.md",
+      "x": 1300,
+      "y": 2000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "90c1fb2da4908206",
+      "type": "file",
+      "file": "research/2026-11-13-quest3-platform-probe.md",
+      "x": 1850,
+      "y": -2000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "e573582a6fecedce",
+      "type": "file",
+      "file": "research/2026-11-13-zero-copy-kwin-nvenc.md",
+      "x": 1850,
+      "y": -1500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "4552da87bdc9e3c9",
+      "type": "file",
+      "file": "research/experiments/2026-11-13-kwin-virtual-outputs-live2/README.md",
+      "x": 1850,
+      "y": -1000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "9e8ed5b95958520c",
+      "type": "file",
+      "file": "research/experiments/2026-11-13-kwin-virtual-outputs-nested/README.md",
+      "x": 1850,
+      "y": -500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "01f1100bc598216b",
+      "type": "file",
+      "file": "research/experiments/2026-11-13-kwin-virtual-outputs/README.md",
+      "x": 1850,
+      "y": 0,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "47b6704dcd61ad06",
+      "type": "file",
+      "file": "research/experiments/2026-11-13-quest-probe-user-notes.md",
+      "x": 1850,
+      "y": 500,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "6c8e94ae8d922b88",
+      "type": "file",
+      "file": "research/experiments/2026-11-13-quest-probe/README.md",
+      "x": 1850,
+      "y": 1000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "2d376af4351bc535",
+      "type": "file",
+      "file": "research/experiments/2026-11-13-zero-copy-nvenc/README.md",
+      "x": 1850,
+      "y": 1500,
+      "width": 400,
+      "height": 400
+    }
+  ],
+  "edges": [
+    {
+      "id": "67355546163e91b2",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "03c0be6f77148eb4",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "research"
+    },
+    {
+      "id": "f3c399df1423b30b",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "left",
+      "toNode": "d78a4016d01e3637",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "idea"
+    },
+    {
+      "id": "66315418f3a43780",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "1a9fa5b306c3e36e",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "live test"
+    },
+    {
+      "id": "66d2ca25eb9f7270",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "9b76fae9fbb1f838",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "test"
+    },
+    {
+      "id": "cf2ad572ffa83e2a",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "e573582a6fecedce",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "test"
+    },
+    {
+      "id": "544e5b37e06829e9",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "left",
+      "toNode": "d89fdd94cfda07c7",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "ideas/frame-rate-budget.md"
+    },
+    {
+      "id": "6da852130f886124",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "90c1fb2da4908206",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "probe"
+    },
+    {
+      "id": "2da3975a818899da",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "left",
+      "toNode": "3f59635420615dff",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "sharp-text"
+    },
+    {
+      "id": "0fe03d9ae73a50c1",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "b45490412049aed2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "input test"
+    },
+    {
+      "id": "445fbb52731752c6",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "left",
+      "toNode": "8eec679c8a2124b1",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "tech stack"
+    },
+    {
+      "id": "638226e147f848a9",
+      "fromNode": "e0a3027d561701e1",
+      "fromSide": "right",
+      "toNode": "be587c6fc5d417e1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "design.md"
+    },
+    {
+      "id": "9e2bc15cd1b3b452",
+      "fromNode": "d89fdd94cfda07c7",
+      "fromSide": "right",
+      "toNode": "e573582a6fecedce",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "zero-copy test"
+    },
+    {
+      "id": "5fefe06468dd5abe",
+      "fromNode": "f898102e600a70c6",
+      "fromSide": "right",
+      "toNode": "be587c6fc5d417e1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "design.md"
+    },
+    {
+      "id": "78f45fa4756acd00",
+      "fromNode": "d78a4016d01e3637",
+      "fromSide": "right",
+      "toNode": "be587c6fc5d417e1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "design.md"
+    },
+    {
+      "id": "b56ee1cd38595ca3",
+      "fromNode": "d78a4016d01e3637",
+      "fromSide": "right",
+      "toNode": "6c3a84e5cddbe11f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "review"
+    },
+    {
+      "id": "0f6fe025442a7540",
+      "fromNode": "d78a4016d01e3637",
+      "fromSide": "right",
+      "toNode": "f42c8680f1338a90",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "report"
+    },
+    {
+      "id": "f6c66e4462f200a3",
+      "fromNode": "d78a4016d01e3637",
+      "fromSide": "right",
+      "toNode": "c10712d04a6d5c4f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "report"
+    },
+    {
+      "id": "07dc2dca33023810",
+      "fromNode": "d78a4016d01e3637",
+      "fromSide": "right",
+      "toNode": "1a9fa5b306c3e36e",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "report"
+    },
+    {
+      "id": "24fc67e0b65d6262",
+      "fromNode": "3f59635420615dff",
+      "fromSide": "bottom",
+      "toNode": "8eec679c8a2124b1",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "tech-stack"
+    },
+    {
+      "id": "f09a2b8012546b86",
+      "fromNode": "3f59635420615dff",
+      "fromSide": "top",
+      "toNode": "d78a4016d01e3637",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "label": "one virtual screen per window"
+    },
+    {
+      "id": "6a8ea9c76331f779",
+      "fromNode": "f42c8680f1338a90",
+      "fromSide": "right",
+      "toNode": "01f1100bc598216b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "the experiment directory"
+    },
+    {
+      "id": "345b1a6ba432bb15",
+      "fromNode": "6c3a84e5cddbe11f",
+      "fromSide": "top",
+      "toNode": "f42c8680f1338a90",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "label": "the performance test"
+    },
+    {
+      "id": "5b9709c883969bad",
+      "fromNode": "10abd1ce4994c718",
+      "fromSide": "top",
+      "toNode": "04092c3a79fdb622",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "label": "KWin research"
+    },
+    {
+      "id": "c9b55b9132c26dfe",
+      "fromNode": "e573582a6fecedce",
+      "fromSide": "bottom",
+      "toNode": "2d376af4351bc535",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "experiments/2026-11-13-zero-copy-nvenc"
+    }
+  ]
+}

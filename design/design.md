@@ -1,3 +1,7 @@
+---
+type: design
+updated: 2026-11-13
+---
 # kuest design
 
 **Last updated:** 2026-11-13

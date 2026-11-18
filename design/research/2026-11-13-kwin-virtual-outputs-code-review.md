@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [kwin, capture, performance, window-management]
+evidence: [confirmed, unknown]
+---
 # KWin virtual outputs: source code review
 
 **Date:** 2026-11-13. Reviewed KWin and plasma-workspace at **v6.8.2**, plasma-wayland-protocols **v1.23.0**. Source only, no runtime tests (for measurements see [the performance test](2026-11-13-kwin-virtual-output-performance.md)). CONFIRMED = from code.

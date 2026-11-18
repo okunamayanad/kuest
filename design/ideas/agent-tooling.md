@@ -1,3 +1,8 @@
+---
+type: idea
+status: proposed
+tags: [agent-tooling, quest, video]
+---
 # Agent and reviewer tooling
 
 **Status:** proposed. The rule (see it working, real Quest test before merge) is decided in [design.md](../design.md).

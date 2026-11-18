@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-13
+tags: [kwin, capture, video, performance]
+---
 # Nested KWin virtual-output rerun
 
 This directory contains the isolated rerun for 2026-11-13. It reuses the C screencast client, consumer, and scripts from the earlier experiment, with guards that abort when `WAYLAND_DISPLAY=wayland-1` or `DBUS_SESSION_BUS_ADDRESS` points at `/run/user/1000/bus`.

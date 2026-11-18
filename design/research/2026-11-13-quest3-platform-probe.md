@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [quest, horizon-os, video, performance]
+evidence: [tested, unknown]
+---
 # Quest 3 platform probe — 2026-11-13
 
 ## ⚠️ Corrections (read first)

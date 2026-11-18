@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-13
+tags: [quest, video, performance, window-management]
+---
 # Quest 3 Kuest probe evidence (2026-11-13)
 
 Device serial: `2G0YC5ZG810656`. Raw setup state is in `getprop.txt`, `activities.txt`, `window.txt`, and thermal snapshots.

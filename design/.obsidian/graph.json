@@ -1,0 +1,16 @@
+{
+  "colorGroups": [
+    {
+      "query": "path:ideas",
+      "color": { "a": 1, "rgb": 10707694 }
+    },
+    {
+      "query": "path:research",
+      "color": { "a": 1, "rgb": 3784110 }
+    },
+    {
+      "query": "file:design",
+      "color": { "a": 1, "rgb": 15117645 }
+    }
+  ]
+}

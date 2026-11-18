@@ -1,3 +1,9 @@
+---
+type: idea
+status: decided
+decided: 2026-11-13
+tags: [kwin, window-management, input, performance]
+---
 # One virtual screen per window
 
 **Status:** decided (Option B) on 2026-11-13. See [design.md](../design.md).

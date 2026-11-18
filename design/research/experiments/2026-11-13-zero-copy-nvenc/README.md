@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-13
+tags: [kwin, capture, video, performance]
+---
 # Zero-copy KWin per-window capture to NVENC (live)
 
 Live session: KDE Plasma/KWin 6.8.2 Wayland (`wayland-1`), NVIDIA RTX 4080, driver 620.70.06, DP-1 1920x1080@144. No commit or push.

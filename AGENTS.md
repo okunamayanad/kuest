@@ -14,6 +14,7 @@ kuest shows each Linux app window as its own native Meta Quest 3 window. KDE Pla
   - New research → `design/research/YYYY-MM-DD-topic.md`, with a source and a tag (CONFIRMED / REPORTED / TESTED / UNKNOWN) on every claim.
   - New idea → its own file in `design/ideas/`.
   - Only decided things go in `design.md`.
+- **`design/` is an Obsidian vault.** Start new notes from `design/templates/`, and fill in the frontmatter (`type`, `status`, `date`, `tags`, `evidence`). Keep links as relative Markdown links (`[text](file.md)`), not `[[wikilinks]]`, so they still work on GitHub.
 
 ## Proving your work
 Tests alone are not proof. **You must be able to *see* the change working.**

@@ -1,3 +1,8 @@
+---
+type: idea
+status: proposed
+tags: [window-management, horizon-os]
+---
 # Minimize-to-dock details
 
 **Status:** proposed. The core rule (minimize the window used longest ago) is decided in [design.md](../design.md).

@@ -1,0 +1,36 @@
+filters:
+  and:
+    - or:
+        - 'type == "research"'
+        - 'type == "experiment"'
+    - '!file.inFolder("templates")'
+views:
+  - type: table
+    name: Research
+    order:
+      - file.name
+      - note.type
+      - note.date
+      - note.tags
+      - note.evidence
+    sort:
+      - property: note.date
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Has unknowns
+    filters:
+      and:
+        - 'evidence.contains("unknown")'
+    order:
+      - file.name
+      - note.type
+      - note.date
+      - note.tags
+      - note.evidence
+    sort:
+      - property: note.date
+        direction: DESC
+      - property: file.name
+        direction: ASC

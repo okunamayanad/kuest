@@ -1,3 +1,8 @@
+---
+type: idea
+status: deferred
+tags: [window-management, horizon-os]
+---
 # Workspaces
 
 **Status:** deferred (not doing for now)

@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [prior-art, capture, video, text]
+evidence: [confirmed, reported, unknown]
+---
 # Linux per-window streaming: prior art and building blocks
 
 **Date:** 2026-11-13. Tags: CONFIRMED (docs/code), REPORTED (community), UNKNOWN.

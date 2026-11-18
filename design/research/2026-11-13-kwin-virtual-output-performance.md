@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [kwin, performance, capture, window-management]
+evidence: [tested, unknown]
+---
 # KWin virtual-output performance experiment — 2026-11-13
 
 **TESTED: the experiment failed during S2 setup with a KWin SIGSEGV. UNKNOWN: whether eleven virtual outputs cost more than one large virtual output.** No Option A/B performance comparison was obtained.

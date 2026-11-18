@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [cursor, kwin, window-management]
+evidence: [tested]
+---
 # Can the cursor reach far-away virtual outputs?
 
 **Date:** 2026-11-13. KWin 6.8.2, live session, DP-1 1920×1080 at 0,0. Files: [experiments/2026-11-13-cursor-gap](experiments/2026-11-13-cursor-gap/).

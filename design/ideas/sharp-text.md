@@ -1,3 +1,8 @@
+---
+type: idea
+status: proposed
+tags: [text, video, quest]
+---
 # Sharp text
 
 **Status:** proposed

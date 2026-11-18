@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [quest, input, cursor]
+evidence: [reported, tested, unknown]
+---
 # Quest 3 input in a 2D panel (interactive test)
 
 **Date:** 2026-11-13. The probe app (`dev.kuest.probe`) logged every MotionEvent and KeyEvent in its Control window while the user operated it in the headset. Raw events: [experiments/2026-11-13-quest-input/input-events.log](experiments/2026-11-13-quest-input/input-events.log). Device: Logitech **MX Master 4** over Bluetooth.

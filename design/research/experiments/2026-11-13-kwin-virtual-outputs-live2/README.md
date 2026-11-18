@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-13
+tags: [kwin, capture, video, performance]
+---
 # Live virtual-output experiment
 
 This directory contains the raw CSV metrics, consumer logs, scripts, probes, and restore evidence for the 2026-11-13 live KDE Plasma/KWin run. The four user configuration backups are under `backups/` and ignored by Git. No commit or push was performed.

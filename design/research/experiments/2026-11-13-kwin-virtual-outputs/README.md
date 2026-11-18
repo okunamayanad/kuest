@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-13
+tags: [kwin, capture, video, performance]
+---
 # Live KWin virtual-output experiment, 2026-11-13
 
 `backups/` contains the configuration snapshot taken before any experimental changes and the original `kscreen-doctor -o` listing. Do not overwrite these backups on a rerun.

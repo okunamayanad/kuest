@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [horizon-os, quest, window-management, input]
+evidence: [confirmed, reported, tested, unknown]
+---
 # Horizon OS: windows, input and video decode (Quest 3)
 
 **Date:** 2026-11-13. Tags: CONFIRMED (official), REPORTED (news/community), TESTED (by us), UNKNOWN.

@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [kwin, performance, capture, window-management]
+evidence: [tested, unknown]
+---
 # KWin virtual-output performance — live run 2
 
 **TESTED:** CachyOS, KDE Plasma/KWin 6.8.2, Wayland `wayland-1`, NVIDIA RTX 4080. The session was unlocked (`GetActive=false`). Baseline and final `kscreen-doctor -o` showed only DP-1, 1920×1080 at (0,0), with the 1920×1080@144 mode active. No reboot, logout, shutdown, or KWin restart was issued. KWin did not crash in this run.

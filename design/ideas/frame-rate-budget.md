@@ -1,3 +1,8 @@
+---
+type: idea
+status: proposed
+tags: [performance, kwin, capture, video]
+---
 # Frame-rate budget
 
 **Status:** proposed

@@ -1,3 +1,8 @@
+---
+type: idea
+status: proposed
+tags: [tech-stack, kwin, quest, video]
+---
 # Tech stack
 
 **Status:** proposed

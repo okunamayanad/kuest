@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-13
+tags: [kwin, capture, input, window-management]
+evidence: [confirmed, unknown]
+---
 # KWin as the host compositor
 
 **Date:** 2026-11-13. Source snapshots are from 2026-11-12 (KWin `ad9ba77`). CONFIRMED = from source or docs, not runtime-tested.
