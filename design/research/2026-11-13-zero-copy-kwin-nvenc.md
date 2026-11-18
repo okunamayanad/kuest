@@ -12,7 +12,7 @@ evidence: [tested, unknown]
 - **TESTED: frames can stay on the GPU.** `pipewiresrc` (DMA-BUF, AR24) → `glupload` → `glcolorconvert` → `nvh264enc` works.
 - **TESTED: one window sustains ~59.9 fps.**
 - **TESTED: 11 windows with a typical load (3 animating + 8 terminals) mostly hold 60 fps.**
-- **TESTED: 11 windows all animating at 60 fps do *not* hold.** They drop to ~29 fps with KWin at ~93–103% CPU (one core).
+- **TESTED: 11 windows all animating at 60 fps do *not* hold.** Per-window means ranged from 6.2 to 33.1 fps in the first run and 28.9 to 29.4 fps in the second. Aggregate KWin CPU was ~93–103% of one core.
 - **TESTED: no KWin crash.** Configs were restored byte-for-byte, and only DP-1 remains.
 
 ## Earlier problems, explained
@@ -42,7 +42,7 @@ evidence: [tested, unknown]
 - HEVC and AV1 were not tested.
 
 ## Where the limit is
-- **TESTED:** In the all-animated case, KWin's CPU reaches ~one full core while GPU (35%) and NVENC (10%) have plenty of headroom. **The bottleneck is KWin's CPU time, not the GPU or the encoder.**
+- **TESTED:** In the all-animated case, KWin's CPU reaches ~one full core while GPU (35%) and NVENC (10%) have plenty of headroom. The sampler summed CPU across KWin threads. **UNKNOWN:** the cause in these archived runs. The [instrumented follow-up](2026-11-18-capture-fps.md) found a PipeWire buffer-availability problem in a reproduction.
 - **UNKNOWN:** which part of KWin costs the most: compositing 11 virtual outputs, the 11 window-capture passes, or handling 11 × 60 client commits. A one-shared-output (Option A) run with the GL path was not done, so we can't say whether Option B makes this limit worse.
 
 ## Restore

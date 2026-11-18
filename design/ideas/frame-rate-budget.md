@@ -8,7 +8,7 @@ tags: [performance, kwin, capture, video]
 **Status:** proposed
 
 ## Problem
-In the [zero-copy test](../research/2026-11-13-zero-copy-kwin-nvenc.md), 11 windows all animating at 60 fps dropped to ~29 fps because **KWin ran out of CPU** (about one core). The GPU and encoder were mostly idle. Typical loads (a few animating windows) were fine.
+The [first stress test](../research/2026-11-13-zero-copy-kwin-nvenc.md) saw about 29 fps on one run with 11 active sources. It measured aggregate KWin CPU. A [follow-up](../research/2026-11-18-capture-fps.md) observed busy PipeWire buffers and demonstrated 11 × 59.9 decoded fps with experimental capture settings. Whether a budget offers a benefit on a real headset remains open.
 
 ## Ideas
 - **Full rate only for windows that need it.** The window you're looking at or using gets 60 fps (or more); others are capped, e.g. 15–30 fps.

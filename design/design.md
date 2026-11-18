@@ -4,7 +4,7 @@ updated: 2026-11-13
 ---
 # kuest design
 
-**Last updated:** 2026-11-13
+**Last updated:** 2026-11-18
 
 ## What kuest is
 Each Linux app window shows up as **its own native Meta Quest 3 window**.
@@ -79,7 +79,7 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 ---
 
 ## ❓ Open questions
-- **Frames can stay on the GPU** (DMA-BUF → GL → NVENC), and typical loads hold 60 fps ([test](research/2026-11-13-zero-copy-kwin-nvenc.md)). **But 11 windows all animating drop to ~29 fps, because KWin runs out of CPU.** How do we budget frame rates? See [ideas/frame-rate-budget.md](ideas/frame-rate-budget.md).
+- **Can stock KWin sustain 11 × 60 fps on the live desktop?** The [first stress test](research/2026-11-13-zero-copy-kwin-nvenc.md) measured about 29 fps in one run. A [follow-up](research/2026-11-18-capture-fps.md) delivered 59.9 fps on all 11 decoded streams in an isolated KWin session, using faster virtual outputs and a larger capture buffer pool. Live DRM and Quest validation are open. The [frame-rate budget](ideas/frame-rate-budget.md) remains a proposal.
 - **EIS or fake-input** for input? Pick whichever doesn't show a permission prompt.
 
 ## 🥽 Quest facts (tested 2026-11-13)
