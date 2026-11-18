@@ -1,3 +1,8 @@
+---
+type: experiment
+date: 2026-11-18
+tags: [kwin, capture, video, performance]
+---
 # Eleven-window capture benchmark
 
 Run from this directory on a KDE/NVIDIA machine with KWin 6.8, PipeWire, Qt D-Bus tools, kscreen-doctor, a C compiler and Wayland/PipeWire headers, Python with GStreamer GI, GStreamer Wayland/GL/NVENC/NVDEC/RTP plugins, ffmpeg and mpv. The harness uses the user PipeWire server and systemd user journal. It creates a private D-Bus session, configuration, runtime directory and headless GPU compositor. Choose a new results directory for each invocation.

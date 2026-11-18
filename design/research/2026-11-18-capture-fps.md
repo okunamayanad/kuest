@@ -1,3 +1,9 @@
+---
+type: research
+date: 2026-11-18
+tags: [kwin, capture, video, performance]
+evidence: [confirmed, tested, unknown]
+---
 # Eleven independent windows at 60 fps
 
 **TESTED** — Eleven mpv windows each delivered **59.85–59.92 decoded fps** across two runs on the RTX 4080. Each window played a numbered 1280×800, 60 fps video. KWin captured each window separately. Each video went through H.264 NVENC, RTP over loopback and NVDEC. The experimental configuration used 119.909 Hz virtual outputs and 16 PipeWire buffers per capture. [Measurements](experiments/2026-11-18-capture-fps/mpv.csv) · [Harness](experiments/2026-11-18-capture-fps/README.md)

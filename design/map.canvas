@@ -26,7 +26,7 @@
       "x": 1250,
       "y": -2070,
       "width": 1050,
-      "height": 4500,
+      "height": 5000,
       "label": "Research",
       "color": "5"
     },
@@ -254,6 +254,24 @@
       "y": 1500,
       "width": 400,
       "height": 400
+    },
+    {
+      "id": "1bb3d84423e84026",
+      "type": "file",
+      "file": "research/2026-11-18-capture-fps.md",
+      "x": 1850,
+      "y": 2000,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "0d6f2636c9d74548",
+      "type": "file",
+      "file": "research/experiments/2026-11-18-capture-fps/README.md",
+      "x": 1850,
+      "y": 2500,
+      "width": 400,
+      "height": 400
     }
   ],
   "edges": [
@@ -472,6 +490,51 @@
       "toSide": "top",
       "toEnd": "arrow",
       "label": "experiments/2026-11-13-zero-copy-nvenc"
+    },
+    {
+      "id": "feaa3b4e99b24328",
+      "fromNode": "be587c6fc5d417e1",
+      "fromSide": "right",
+      "toNode": "1bb3d84423e84026",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "follow-up"
+    },
+    {
+      "id": "b37a8d5e7f2c4ea6",
+      "fromNode": "d89fdd94cfda07c7",
+      "fromSide": "right",
+      "toNode": "1bb3d84423e84026",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "follow-up"
+    },
+    {
+      "id": "4029a0cfc13a45a3",
+      "fromNode": "e573582a6fecedce",
+      "fromSide": "bottom",
+      "toNode": "1bb3d84423e84026",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "instrumented follow-up"
+    },
+    {
+      "id": "3b64d0afdde24893",
+      "fromNode": "1bb3d84423e84026",
+      "fromSide": "bottom",
+      "toNode": "0d6f2636c9d74548",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Harness"
+    },
+    {
+      "id": "e07a4cc1c1a24734",
+      "fromNode": "1bb3d84423e84026",
+      "fromSide": "left",
+      "toNode": "be587c6fc5d417e1",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "Design"
     }
   ]
 }
