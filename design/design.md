@@ -1,10 +1,10 @@
 ---
 type: design
-updated: 2026-11-13
+updated: 2026-11-19
 ---
 # kuest design
 
-**Last updated:** 2026-11-18
+**Last updated:** 2026-11-19
 
 ## What kuest is
 Each Linux app window shows up as **its own native Meta Quest 3 window**.
@@ -72,7 +72,9 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 
 - **Agents can see their work visually.**
   - **Quest connected (adb):** they use the real headset.
-  - **No Quest:** they use the **desktop client**, the same client code with each window shown as a normal PC window. It still runs the full encode → network → decode path.
+  - **No Quest connected:** if the change affects anything the headset shows or does (the Quest app, the capture → encode → network → decode path, or input from the Quest), the agent **stops and tells the user** that no Quest is connected. It continues only if the user says so.
+  - PC-only changes (e.g. the KWin script or output cleanup) can be shown on the PC desktop without a Quest.
+- **No desktop client.** We don't build a PC stand-in for the Quest app. The user keeps the Quest ready instead (decided 2026-11-19, [idea](ideas/desktop-client.md)).
 - **Before merging, an agent tests every PR on a real Quest** and attaches proof (screenshots and video of real apps doing real work).
 - **No merge without a Quest test and proof.**
 

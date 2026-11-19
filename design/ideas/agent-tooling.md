@@ -18,7 +18,7 @@ tags: [agent-tooling, quest, video]
   - The Quest app dumps its window's exact decoded pixels on command.
   - Or the PC decodes the same bytes it sent, so compression problems show up.
   - Full 3D view over adb (scrcpy / Quest casting). **Needs testing.**
-- **Desktop client:** the Quest client code, but with each window as a normal PC window. For when no Quest is connected.
+- **No desktop client.** Dropped on 2026-11-19 (see [desktop-client](desktop-client.md)). Without a Quest, agents stop and ask.
 
 ## For human reviewers
 - **PR builds install next to the normal build:**

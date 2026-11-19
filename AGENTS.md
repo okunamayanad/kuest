@@ -19,7 +19,9 @@ kuest shows each Linux app window as its own native Meta Quest 3 window. KDE Pla
 ## Proving your work
 Tests alone are not proof. **You must be able to *see* the change working.**
 - **Quest connected over adb:** test on the real headset.
-- **No Quest:** test with the desktop client, which runs the full encode → network → decode path.
+- **No Quest connected:** if your change affects anything the headset shows or does (the Quest app, the capture → encode → network → decode path, or input from the Quest), **stop and tell the user** that no Quest is connected. Don't continue unless they tell you to.
+- **PC-only changes** (e.g. the KWin script) can be shown with screenshots of the PC desktop.
+- There is **no desktop client**. Don't build one.
 - Attach **screenshots and/or video** of real apps doing real work to the PR.
 
 ## Merging
