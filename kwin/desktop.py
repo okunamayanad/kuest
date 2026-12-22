@@ -1,0 +1,190 @@
+"""Session-scoped KWin scripting connection, with synchronous host operations."""
+import json
+import logging
+from pathlib import Path
+import queue
+import threading
+import time
+import uuid
+
+import dbus
+import dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+
+SERVICE = "org.kuest.Desktop"
+
+
+class Exchange(dbus.service.Object):
+    def __init__(self, bus):
+        super().__init__(bus, "/org/kuest/Desktop")
+        self.commands = queue.Queue()
+        self.results = queue.Queue()
+        self.pending = None
+
+    @dbus.service.method(SERVICE, in_signature="s", out_signature="s",
+                         async_callbacks=("reply", "fail"), sender_keyword="sender")
+    def Exchange(self, value, reply, fail, sender=None):
+        if sender != self.kwin:
+            fail(dbus.exceptions.DBusException("Not the session compositor"))
+            return
+        response = json.loads(value)
+        if response.get("seq"):
+            self.results.put(response)
+        self.pending = reply
+        self.dispatch()
+
+    def dispatch(self):
+        if self.pending and not self.commands.empty():
+            callback, self.pending = self.pending, None
+            callback(self.commands.get_nowait())
+        return False
+
+    def heartbeat(self):
+        if self.pending and self.commands.empty():
+            self.commands.put('{"op":"noop","seq":0}')
+            self.dispatch()
+        return True
+
+
+class Desktop:
+    def __init__(self):
+        self.plugin = "kuest_" + uuid.uuid4().hex
+        self.sequence = 0
+        self.panels = {}
+        self.started = False
+
+    def start(self):
+        self.bus = dbus.SessionBus(private=True, mainloop=DBusGMainLoop())
+        self.name = dbus.service.BusName(SERVICE, bus=self.bus, do_not_queue=True)
+        self.exchange = Exchange(self.bus)
+        self.exchange.kwin = self.bus.get_name_owner("org.kde.KWin")
+        self.loop = GLib.MainLoop()
+        self.thread = threading.Thread(target=self.loop.run, daemon=True)
+        self.thread.start()
+        self.timer = GLib.timeout_add_seconds(5, self.exchange.heartbeat)
+        self.scripting = self.interface("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
+        self.started = True
+        try:
+            index = self.scripting.loadScript(str(Path(__file__).with_name("kuest.js").resolve()), self.plugin)
+            if index < 0:
+                raise RuntimeError("KWin rejected session script")
+            self.interface("org.kde.KWin", f"/Scripting/Script{index}", "org.kde.kwin.Script").run()
+            self.snapshot()
+        except BaseException:
+            self.shutdown()
+            raise
+
+    def interface(self, service, path, iface):
+        return dbus.Interface(self.bus.get_object(service, path, introspect=False), iface)
+
+    def call(self, op, **args):
+        self.sequence += 1
+        self.exchange.commands.put(json.dumps(dict(op=op, seq=self.sequence, **args)))
+        GLib.idle_add(self.exchange.dispatch)
+        try:
+            response = self.exchange.results.get(timeout=4)
+        except queue.Empty:
+            raise TimeoutError("KWin failed to answer " + op) from None
+        if response["seq"] != self.sequence or "error" in response:
+            raise RuntimeError(str(response))
+        return response["data"]
+
+    def snapshot(self):
+        return self.call("snapshot")
+
+    def plasma(self, code):
+        api = self.interface("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell")
+        return str(api.evaluateScript(code, timeout=4)).strip()
+
+    def move_panel(self, panel, connector):
+        for _ in range(25):
+            result = self.plasma(f"""
+                var p=panelById({int(panel)}), target=screenForConnector({json.dumps(connector)});
+                if (!p) print("gone");
+                else if (target < 0 || target >= screenCount) print("wait");
+                else {{ p.screen = target; print(p.screen === target ? "ok" : "wait"); }}
+            """)
+            if result in ("ok", "gone"):
+                return result == "ok"
+            time.sleep(.08)
+        raise RuntimeError(f"Plasma could not place panel on {connector}: {result}")
+
+    def task_panels(self, connector):
+        raw = self.plasma(f"""
+            var source = screenForConnector({json.dumps(connector)});
+            print(JSON.stringify(panels().filter(p => p.screen === source &&
+                p.widgets().some(w => w.type === 'org.kde.plasma.icontasks' ||
+                                      w.type === 'org.kde.plasma.taskmanager')).map(p => p.id)));
+        """)
+        return json.loads(raw)
+
+    def assign(self, key, output):
+        state = self.snapshot()
+        window = next((w for w in state["windows"] if w["id"] == key), None)
+        if not window:
+            return
+        if window["dock"]:
+            # Moving Panel.screen can replace the KWin window and UUID.
+            # Keep the Plasma containment and the original connector separately.
+            connectors = dict.fromkeys(w["output"] for w in state["windows"] if w["dock"])
+            for connector in connectors:
+                ids = self.task_panels(connector)
+                if ids:
+                    self.panels[key] = ids[0], connector
+                    self.move_panel(ids[0], output)
+                    return
+            raise RuntimeError("Plasma has no panel with a task manager")
+        else:
+            info = self.interface("org.kde.KWin", "/KWin", "org.kde.KWin").getWindowInfo(key)
+            self.call("assign", id=key, output=output,
+                      maxH=bool(info.get("maximizeHorizontal")), maxV=bool(info.get("maximizeVertical")))
+
+    def reassign_panel(self, key, output):
+        panel, original = self.panels[key]
+        try:
+            if not self.move_panel(panel, output):
+                ids = self.task_panels(original)
+                if ids:
+                    self.panels[key] = ids[0], original
+                    self.move_panel(ids[0], output)
+        except (dbus.DBusException, RuntimeError, ValueError) as exc:
+            logging.warning("Waiting for Plasma panel during restart: %s", exc)
+
+    def minimize(self, key):
+        result = self.call("minimize", id=key)
+        if result.get("minimized") is False:
+            raise RuntimeError("KWin rejected minimize")
+
+    def release(self, key):
+        if key in self.panels:
+            panel, connector = self.panels[key]
+            if not connector.startswith("Virtual-kuest-"):
+                try:
+                    self.move_panel(panel, connector)
+                except (dbus.DBusException, RuntimeError) as exc:
+                    logging.warning("Panel unavailable during shutdown: %s", exc)
+            del self.panels[key]
+        else:
+            self.call("release", id=key)
+
+    def shutdown(self):
+        GLib.source_remove(self.timer)
+        try:
+            self.scripting.unloadScript(self.plugin)
+        finally:
+            self.loop.quit()
+            self.thread.join(2)
+            self.exchange.remove_from_connection()
+            self.name = None
+            self.bus.close()
+            self.started = False
+
+    def close(self):
+        if self.started:
+            try:
+                for key in list(self.panels):
+                    self.release(key)
+                self.call("restore")
+            finally:
+                self.shutdown()

@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+/app/.gradle/
+/app/local.properties
+/app/**/build/
+/host/kuest-capture
+/host/kuest-input

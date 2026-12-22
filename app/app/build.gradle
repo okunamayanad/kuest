@@ -1,0 +1,4 @@
+plugins { id 'com.android.application' }
+android { namespace 'dev.kuest'; compileSdk 35
+    defaultConfig { applicationId 'dev.kuest'; minSdk 32; targetSdk 34; versionCode 1; versionName '0.1' }
+}

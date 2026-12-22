@@ -1,0 +1,332 @@
+package dev.kuest;
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.media.MediaCodec;
+import android.media.MediaFormat;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.Surface;
+import android.view.SurfaceHolder;
+import android.widget.FrameLayout;
+import java.nio.ByteBuffer;
+
+/** A native Quest window that renders one host slot. MainActivity uses the same view for slot 0. */
+public class StreamActivity
+    extends Activity implements SurfaceHolder.Callback, HostConnection.Listener {
+    public static final String EXTRA_STREAM_ID = "stream_id";
+    public static final String EXTRA_GENERATION = "generation";
+    public static final String EXTRA_TITLE = "stream_title";
+    private static final String TAG = "KUEST";
+    protected int streamId;
+    private int generation;
+    private boolean dock, active, hostClosed, sentReady, firstFrame;
+    private int pressedButton;
+    private AspectSurfaceView surfaceView;
+    private FrameLayout root;
+    private MediaCodec decoder;
+    private Surface surface;
+    private int decoderWidth, decoderHeight;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable drain = new Runnable() {
+        @Override
+        public void run() {
+            if (decoder != null) {
+                drainDecoder();
+                main.postDelayed(this, 8);
+            }
+        }
+    };
+    private final Runnable sendResize = () -> {
+        if (!dock && active && generation != 0 && root != null)
+            HostConnection.get().resize(streamId, generation, root.getWidth(), root.getHeight());
+    };
+
+    protected int requestedSlot() {
+        return getIntent().getIntExtra(EXTRA_STREAM_ID, 1);
+    }
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        streamId = requestedSlot();
+        generation = getIntent().getIntExtra(EXTRA_GENERATION, 0);
+        dock = streamId == HostProtocol.DOCK_STREAM_ID;
+        if (streamId < 0 || streamId > HostProtocol.MAX_STREAM_ID) {
+            finish();
+            return;
+        }
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        surfaceView = new AspectSurfaceView(this);
+        root.addView(
+            surfaceView, new FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER));
+        surfaceView.getHolder().addCallback(this);
+        surfaceView.setOnTouchListener((v, e) -> handleTouch(e));
+        surfaceView.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
+        root.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
+        root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (!dock) {
+                main.removeCallbacks(sendResize);
+                main.postDelayed(sendResize, 150);
+            }
+        });
+        setContentView(root);
+    }
+    @Override
+    protected void onStart() {
+        super.onStart();
+        active = true;
+        HostConnection.get().register(streamId, generation, this);
+        maybeReady();
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        active = true;
+        maybeReady();
+    }
+    @Override
+    protected void onStop() {
+        active = false;
+        sentReady = false;
+        releaseDecoder();
+        super.onStop();
+    }
+    @Override
+    protected void onDestroy() {
+        main.removeCallbacksAndMessages(null);
+        releaseDecoder();
+        HostConnection.get().unregister(streamId, this);
+        if (!hostClosed && !dock && isFinishing() && generation != 0)
+            HostConnection.get().minimize(streamId, generation);
+        if (dock && !hostClosed && isFinishing())
+            HostConnection.get().dockClosed(generation);
+        super.onDestroy();
+    }
+    private void maybeReady() {
+        if (active && !hostClosed && surface != null && generation != 0 && !sentReady) {
+            sentReady = true;
+            Log.i(TAG,
+                "ready slot=" + streamId + " dimensions=" + root.getWidth() + "x"
+                    + root.getHeight());
+            HostConnection.get().ready(streamId, generation);
+            if (!dock)
+                HostConnection.get().resize(
+                    streamId, generation, root.getWidth(), root.getHeight());
+        }
+    }
+
+    @Override
+    public void surfaceCreated(SurfaceHolder holder) {
+        surface = holder.getSurface();
+        maybeReady();
+    }
+    @Override
+    public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        if (!dock && generation != 0) {
+            main.removeCallbacks(sendResize);
+            main.postDelayed(sendResize, 150);
+        }
+    }
+    @Override
+    public void surfaceDestroyed(SurfaceHolder holder) {
+        surface = null;
+        sentReady = false;
+        releaseDecoder();
+    }
+
+    @Override
+    public void onFrame(
+        int slot, int frameGeneration, int width, int height, long ptsUs, byte[] data) {
+        if (slot != streamId || frameGeneration != generation || surface == null || !active
+            || hostClosed)
+            return;
+        if (width <= 0 || height <= 0 || width > 4096 || height > 4096)
+            return;
+        if (width != decoderWidth || height != decoderHeight) {
+            decoderWidth = width;
+            decoderHeight = height;
+            surfaceView.setVideoSize(width, height);
+            releaseDecoder();
+        }
+        if (decoder == null)
+            configureDecoderIfPossible();
+        if (decoder == null)
+            return;
+        try {
+            int input = decoder.dequeueInputBuffer(3000);
+            if (input >= 0) {
+                ByteBuffer b = decoder.getInputBuffer(input);
+                if (b == null || data.length > b.capacity())
+                    throw new IllegalStateException("AVC access unit too large");
+                b.clear();
+                b.put(data);
+                decoder.queueInputBuffer(input, 0, data.length, ptsUs, 0);
+            } else {
+                throw new IllegalStateException("AVC input queue full");
+            }
+            drainDecoder();
+        } catch (IllegalStateException e) {
+            Log.w(TAG, "decoder slot=" + streamId, e);
+            resetStream();
+        }
+    }
+    private void configureDecoderIfPossible() {
+        if (surface == null || decoder != null)
+            return;
+        try {
+            decoder = MediaCodec.createDecoderByType("video/avc");
+            MediaFormat f = MediaFormat.createVideoFormat("video/avc", decoderWidth, decoderHeight);
+            f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 2 * 1024 * 1024);
+            decoder.configure(f, surface, null, 0);
+            decoder.start();
+            main.removeCallbacks(drain);
+            main.post(drain);
+        } catch (Exception e) {
+            Log.e(TAG, "decoder configure slot=" + streamId, e);
+            releaseDecoder();
+        }
+    }
+    private void drainDecoder() {
+        if (decoder == null)
+            return;
+        try {
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            while (true) {
+                int out = decoder.dequeueOutputBuffer(info, 0);
+                if (out < 0)
+                    break;
+                decoder.releaseOutputBuffer(out, true);
+                if (!firstFrame) {
+                    firstFrame = true;
+                    Log.i(TAG,
+                        "first decoded frame slot=" + streamId + " dimensions=" + decoderWidth + "x"
+                            + decoderHeight);
+                }
+            }
+        } catch (IllegalStateException e) {
+            resetStream();
+        }
+    }
+    private void resetStream() {
+        releaseDecoder();
+        sentReady = false;
+        main.postDelayed(this::maybeReady, 250);
+    }
+    private void releaseDecoder() {
+        main.removeCallbacks(drain);
+        if (decoder != null) {
+            try {
+                decoder.stop();
+            } catch (Exception ignored) {
+            }
+            try {
+                decoder.release();
+            } catch (Exception ignored) {
+            }
+            decoder = null;
+        }
+        firstFrame = false;
+    }
+
+    private boolean handleTouch(MotionEvent e) {
+        String kind;
+        int action = e.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN)
+            kind = "down";
+        else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
+            kind = "up";
+        else if (action == MotionEvent.ACTION_MOVE)
+            kind = "move";
+        else
+            return true;
+        float[] p = normalized(e.getX(), e.getY());
+        int button = 0;
+        if (action == MotionEvent.ACTION_DOWN) {
+            pressedButton = linuxButton(e.getButtonState(), e.getActionButton());
+            button = pressedButton;
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            button = pressedButton;
+            pressedButton = 0;
+        }
+        HostConnection.get().input(streamId, generation, kind, p[0], p[1], button, 0, 0);
+        if (action == MotionEvent.ACTION_DOWN)
+            HostConnection.get().focus(streamId, generation);
+        return true;
+    }
+    private boolean handleGenericMotion(MotionEvent e) {
+        if ((e.getSource() & InputDevice.SOURCE_CLASS_POINTER) == 0)
+            return false;
+        float[] p = normalized(e.getX(), e.getY());
+        if ((e.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE)) {
+            HostConnection.get().input(streamId, generation, "move", p[0], p[1], 0, 0, 0);
+            return true;
+        }
+        float dx = e.getAxisValue(MotionEvent.AXIS_HSCROLL),
+              dy = e.getAxisValue(MotionEvent.AXIS_VSCROLL);
+        if (dx != 0 || dy != 0) {
+            HostConnection.get().input(streamId, generation, "scroll", p[0], p[1], 0, dx, dy);
+            return true;
+        }
+        return false;
+    }
+    private int linuxButton(int state, int action) {
+        if ((state & MotionEvent.BUTTON_PRIMARY) != 0 || action == MotionEvent.BUTTON_PRIMARY)
+            return 272;
+        if ((state & MotionEvent.BUTTON_SECONDARY) != 0 || action == MotionEvent.BUTTON_SECONDARY)
+            return 273;
+        if ((state & MotionEvent.BUTTON_TERTIARY) != 0 || action == MotionEvent.BUTTON_TERTIARY)
+            return 274;
+        return 272;
+    }
+    private float[] normalized(float x, float y) {
+        return new float[] {Math.max(0, Math.min(1, x / Math.max(1, surfaceView.getWidth()))),
+            Math.max(0, Math.min(1, y / Math.max(1, surfaceView.getHeight())))};
+    }
+
+    @Override
+    public void onSlotOpen(int slot, int gen, String title) {
+        if (slot == streamId && gen != 0) {
+            generation = gen;
+            sentReady = false;
+            releaseDecoder();
+            maybeReady();
+        }
+    }
+    @Override
+    public void onSlotClose(int slot, int gen) {
+        if (slot == streamId && (gen == 0 || gen == generation)) {
+            if (dock)
+                HostConnection.get().dockClosed(generation);
+            hostClosed = true;
+            HostConnection.get().unregister(streamId, this);
+            Log.i(TAG, "host released slot=" + slot);
+            finishAndRemoveTask();
+        }
+    }
+    @Override
+    public void onHostOff() {
+        hostClosed = true;
+        finishAndRemoveTask();
+    }
+    @Override
+    public void onConnectionState(boolean connected, String message) {
+        Log.i(TAG, message + " slot=" + streamId);
+        // Activities for old slots are discarded on a broken connection. The
+        // host's fresh slot_open messages will recreate them with new generations.
+        if (connected) {
+            sentReady = false;
+            releaseDecoder();
+        }
+        if (!connected && !dock && !hostClosed) {
+            hostClosed = true;
+            HostConnection.get().unregister(streamId, this);
+            finishAndRemoveTask();
+        }
+    }
+}

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Start or stop this user's local Kuest session.
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+state="${XDG_RUNTIME_DIR:?A Plasma session is required}/kuest"
+mkdir -pm 700 "$state"
+case ${1:-} in
+  off)
+    if [[ -f "$state/pid" ]]; then
+      read -r pid < "$state/pid"
+      if [[ "$pid" =~ ^[0-9]+$ ]] && grep -Fqx "$PWD/host/kuest-host.py" <(tr '\0' '\n' < "/proc/$pid/cmdline"); then
+        kill -TERM "$pid"
+        for _ in {1..200}; do [[ ! -e "$state/pid" ]] && exit 0; sleep .1; done
+        echo "Kuest is still shutting down" >&2; exit 1
+      fi
+    fi
+    exit 0 ;;
+  on) shift ;;
+  *) echo "Usage: ./kuest on [--pid PID ...] | ./kuest off"; exit 2 ;;
+esac
+exec 9>"$state/lock"
+flock -n 9 || { echo "Kuest is already running" >&2; exit 1; }
+if [[ -z ${ANDROID_SERIAL:-} ]]; then
+  mapfile -t devices < <(adb devices -l | awk '$2=="device" && /model:Quest_3( |$)/ {print $1}')
+  [[ ${#devices[@]} -gt 0 ]] || { echo 'No Quest 3 connected' >&2; exit 1; }
+  export ANDROID_SERIAL="${devices[0]}"
+fi
+for arg in "$@"; do
+    case "$arg" in
+        --port*|--window*) echo "Use host/kuest-host.py directly for custom transport" >&2; exit 2 ;;
+    esac
+done
+port=19001
+[[ -x host/kuest-capture && -x host/kuest-input ]] || host/build.sh
+if adb reverse --list | grep -q " tcp:$port "; then
+  echo "Quest port $port already forwarded. Leaving the existing session untouched." >&2
+  exit 1
+fi
+adb reverse --no-rebind "tcp:$port" "tcp:$port"
+cleanup() {
+  trap - EXIT INT TERM
+  if [[ -n ${pid:-} ]]; then
+    kill -TERM "$pid" 2>/dev/null || true
+    wait "$pid" || true
+  fi
+  adb reverse --remove "tcp:$port" >/dev/null 2>&1 || true
+  rm -f "$state/pid"
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM
+python3 "$PWD/host/kuest-host.py" --port "$port" "$@" 9>&- &
+pid=$!
+echo "$pid" > "$state/pid"
+sleep .25
+kill -0 "$pid"
+adb shell am start -n dev.kuest/.MainActivity --es host 127.0.0.1 --ei port "$port"
+status=0
+wait "$pid" || status=$?
+pid=
+exit "$status"

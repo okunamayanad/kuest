@@ -1,0 +1,252 @@
+"""One serialized controller per Quest connection. KWin owns window state."""
+from dataclasses import dataclass
+import json
+import logging
+import struct
+import time
+
+log = logging.getLogger("kuest")
+
+
+def encode_frame(slot, generation, data, pts_us, width, height):
+    header = json.dumps(dict(slot=slot, generation=generation, width=width,
+                             height=height, pts_us=pts_us), separators=(",", ":")).encode()
+    return struct.pack("!4sHI", b"KST1", len(header), len(data)) + header + data
+
+
+def size(width, height):
+    scale = min(1, 3840 / max(1, width), 2160 / max(1, height))
+    return max(320, int(width * scale) & ~1), max(240, int(height * scale) & ~1)
+
+
+@dataclass
+class Slot:
+    number: int
+    generation: int
+    uuid: str
+    size: tuple
+    used: int
+    owner: str = ""
+    name: str = ""
+    node: int = 0
+    ready: bool = False
+    capture: object = None
+    rect: tuple = ()
+    pending: tuple = ()
+    full_dock: bool = False
+    retry: float = 0
+    announced: float = 0
+    placed: float = 0
+
+
+class Session:
+    def __init__(self, desktop, outputs, link, capture, *, limit=11, pids=None, bitrate=6000):
+        if not 1 <= limit <= 11:
+            raise ValueError("Application capacity must be between 1 and 11")
+        self.desktop, self.outputs, self.link = desktop, outputs, link
+        self.capture, self.limit, self.pids, self.bitrate = capture, limit, pids, bitrate
+        self.slots = {}
+        self.generations = 0
+        self.focused = None
+        self.blocked = set()
+        self.reuse_after = {}
+        self.running = True
+
+    def by_id(self, uuid):
+        return next((s for s in self.slots.values() if s.uuid == uuid), None)
+
+    def stop_video(self, s):
+        previous, s.capture = s.capture, None
+        if previous:
+            previous.stop()
+
+    def start_video(self, s):
+        if not s.ready or s.capture or not s.rect or s.pending:
+            return
+
+        def publish(data, pts, width, height):
+            if s.capture is stream:
+                self.link.frame(encode_frame(s.number, s.generation, data, pts, width, height))
+
+        # Only the isolated panel output is needed while Plasma displays
+        # a separate launcher/menu surface outside the panel rectangle.
+        opts = dict(node=s.node) if s.full_dock else {}
+        stream = self.capture(None if s.full_dock else s.uuid, publish, bitrate=self.bitrate, **opts)
+        s.capture = stream
+        s.retry = time.monotonic() + 1
+        stream.start()
+
+    def place(self, s):
+        s.name, s.node = self.outputs.create(s.number, s.size)
+        self.desktop.assign(s.uuid, s.name)
+        s.placed = time.monotonic()
+        log.info("assigned slot=%d output=%s size=%s", s.number, s.name, s.size)
+
+    def add(self, window):
+        if window["dock"]:
+            number = 0
+            dims = (size(window["width"], 800) if window["width"] >= window["height"]
+                    else size(1280, window["height"]))
+        else:
+            now = time.monotonic()
+            number = next((n for n in range(1, self.limit + 1)
+                           if n not in self.slots and now >= self.reuse_after.get(n, 0)), None)
+            if number is None:
+                now = time.monotonic()
+                if any(n not in self.slots and now < self.reuse_after.get(n, 0)
+                       for n in range(1, self.limit + 1)):
+                    return
+                victim = min((s for s in self.slots.values() if s.number), key=lambda s: s.used)
+                number = victim.number
+                log.info("LRU minimize slot=%d", number)
+                self.drop(victim, minimize=True)
+                return
+            dims = size(window["width"], window["height"])
+        self.generations += 1
+        s = Slot(number, self.generations, window["id"], dims, time.monotonic_ns())
+        s.owner = s.uuid
+        self.slots[number] = s
+        self.place(s)
+        self.link.control("slot_open", slot=number, generation=s.generation,
+                          title=window.get("title", "")[:256])
+        s.announced = time.monotonic()
+
+    def release(self, s):
+        self.stop_video(s)
+        self.outputs.release_buttons()
+        try:
+            self.desktop.release(s.owner)
+        finally:
+            self.outputs.remove(s.number)
+
+    def drop(self, s, minimize=False):
+        if minimize:
+            self.desktop.minimize(s.uuid)
+            self.blocked.add(s.uuid)
+        self.release(s)
+        del self.slots[s.number]
+        if s.number:
+            self.reuse_after[s.number] = time.monotonic() + 0.8
+            self.link.control("slot_close", slot=s.number, generation=s.generation)
+        log.info("released slot=%d generation=%d", s.number, s.generation)
+
+    def command(self, msg):
+        kind = msg["type"]
+        if kind == "off":
+            self.running = False
+            return
+        if kind == "pong":
+            return
+        s = self.slots.get(msg.get("slot"))
+        if not s or msg.get("generation") != s.generation:
+            return
+        if kind == "ready":
+            # Surface recreation needs a fresh IDR even for a static window.
+            if s.ready:
+                self.stop_video(s)
+            s.ready = True
+            self.start_video(s)
+        elif kind == "minimize" and s.number:
+            self.drop(s, minimize=True)
+        elif kind == "focus":
+            s.used = time.monotonic_ns()
+        elif kind == "resize" and s.number:
+            w, h = msg["width"], msg["height"]
+            if 0 < w <= 16384 and 0 < h <= 16384:
+                dims = size(w, h)
+                s.pending = () if dims == s.size else (time.monotonic() + .35, dims)
+        elif kind == "input" and s.rect:
+            if msg["kind"] in ("down", "scroll"):
+                s.used = time.monotonic_ns()
+            self.outputs.input(s.rect, msg)
+
+    def reconcile(self):
+        state = self.desktop.snapshot()
+        windows = {w["id"]: w for w in state["windows"]
+                   if w["dock"] or not self.pids or w.get("pid") in self.pids}
+        self.blocked.intersection_update(windows)
+        screens = {o["name"]: o for o in state["outputs"]}
+        dock = self.slots.get(0)
+        panels = [w for w in windows.values() if w["dock"]]
+        if not dock and panels:
+            self.add(panels[0])
+            return
+        if dock and (dock.uuid not in windows or windows[dock.uuid]["output"] != dock.name):
+            # Changing Panel.screen recreates the shell surface too. Keep
+            # both the leased output and the original physical destination.
+            self.stop_video(dock)
+            dock.rect = ()
+            dock.full_dock = False
+            replacement = next((w for w in panels if w["output"] == dock.name), None)
+            if replacement:
+                dock.uuid = replacement["id"]
+                dock.ready = False
+                self.generations += 1
+                dock.generation = self.generations
+                dock.announced = time.monotonic()
+                self.link.control("slot_open", slot=0, generation=dock.generation, title="KDE")
+                log.info("reconnected Plasma dock generation=%d", dock.generation)
+            elif panels and time.monotonic() - dock.announced > 2:
+                self.desktop.reassign_panel(dock.owner, dock.name)
+                dock.announced = time.monotonic()
+        now = time.monotonic()
+        for s in list(self.slots.values()):
+            w = windows.get(s.uuid)
+            if not s.number and (not w or w["output"] != s.name):
+                continue
+            if not w or (s.number and w["minimized"]):
+                self.drop(s)
+                continue
+            if s.pending and now >= s.pending[0]:
+                self.release(s)
+                s.size, s.pending, s.rect = s.pending[1], (), ()
+                self.place(s)
+                return
+            if w["output"] != s.name or s.name not in screens:
+                s.rect = ()
+                if now - s.placed > 5:
+                    raise RuntimeError(f"Window did not reach {s.name}, got {w['output']}")
+                continue
+            popup = not s.number and any(p["output"] == s.name for p in state.get("popups", []))
+            if popup != s.full_dock:
+                self.stop_video(s)
+                s.full_dock = popup
+            r = screens[s.name] if popup else w
+            s.rect = tuple(r[k] for k in ("x", "y", "width", "height"))
+            if s.capture and s.capture.failed and now >= s.retry:
+                log.warning("retrying capture slot=%d", s.number)
+                self.stop_video(s)
+            self.start_video(s)
+            if not s.ready and s.number and now - s.announced > 12:
+                # Horizon's cap is shared. A launch can be refused by the OS.
+                log.warning("no surface for slot=%d, returning window to KDE", s.number)
+                self.drop(s, minimize=True)
+        if 0 not in self.slots:
+            return
+        apps = [w for w in windows.values() if not w["dock"]]
+        for w in apps:
+            if w["minimized"]:
+                self.blocked.discard(w["id"])
+        # KWin lists older windows first. Allocate focused windows last on
+        # initial connection so they cannot be evicted by background windows.
+        for w in sorted(apps, key=lambda w: w["active"]):
+            if not w["minimized"] and w["id"] not in self.blocked and not self.by_id(w["id"]):
+                self.add(w)
+                # Re-read after every hotplug. Do not act on stale geometry.
+                return
+        current = next((w["id"] for w in apps if w["active"]), None)
+        if current != self.focused:
+            self.focused = current
+            active = self.by_id(current)
+            if active:
+                active.used = time.monotonic_ns()
+
+    def close(self):
+        self.running = False
+        for s in reversed(list(self.slots.values())):
+            try:
+                self.release(s)
+            except Exception:
+                log.exception("Could not release slot %d", s.number)
+        self.slots.clear()
+        self.reuse_after.clear()

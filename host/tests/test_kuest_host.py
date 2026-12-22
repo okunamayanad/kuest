@@ -1,0 +1,228 @@
+"""Exercise the host session without connecting to KWin or a headset."""
+import json
+from pathlib import Path
+import struct
+import sys
+import unittest
+from unittest.mock import Mock, call, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from kuest_host import Session
+
+
+class SessionTests(unittest.TestCase):
+    def setUp(self):
+        self.clock = self.enterContext(patch("kuest_host.time"))
+        self.clock.monotonic.return_value = 100.0
+        self.clock.monotonic_ns.side_effect = iter(range(1000))
+        self.windows = {}
+        self.screens = {}
+        self.popups = []
+        self.desktop = Mock()
+        self.desktop.snapshot.side_effect = lambda: dict(
+            windows=[w.copy() for w in self.windows.values()],
+            outputs=list(self.screens.values()), popups=self.popups)
+        self.desktop.assign.side_effect = self.assign
+        self.outputs = Mock()
+        self.outputs.create.side_effect = self.create
+        self.outputs.remove.side_effect = self.screens.pop
+        self.link = Mock()
+        self.capture = Mock(side_effect=lambda *args, **kwargs: Mock(failed=False))
+        self.session = Session(self.desktop, self.outputs, self.link, self.capture, limit=2)
+        self.tick = self.session.reconcile
+        self.panel = self.open_window("panel", dock=True)
+
+    def create(self, number, dims):
+        name = f"Virtual-kuest-{number}"
+        self.screens[number] = dict(name=name, x=10000 + number * 4000, y=0,
+                                    width=dims[0], height=dims[1])
+        return name, 50 + number
+
+    def assign(self, uuid, name):
+        screen = next(s for s in self.screens.values() if s["name"] == name)
+        w = self.windows[uuid]
+        w.update(output=name, x=screen["x"], y=0, width=screen["width"])
+        if not w["dock"]:
+            w["height"] = screen["height"]
+
+    def open_window(self, uuid, dock=False):
+        self.windows[uuid] = dict(id=uuid, title=uuid, dock=dock, minimized=False,
+                                  active=False, output="DP-1", x=0, y=0,
+                                  width=1280, height=64 if dock else 800)
+        self.tick()  # Create the output.
+        self.tick()  # Observe the new geometry in a fresh snapshot.
+        return self.session.by_id(uuid)
+
+    def send(self, slot, action, **fields):
+        self.session.command(dict(type=action, slot=slot.number,
+                                  generation=slot.generation, **fields))
+
+    def test_late_resize_allows_asynchronous_kwin_placement(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        self.clock.monotonic.return_value = 110.0
+        self.send(app, "resize", width=900, height=600)
+        self.clock.monotonic.return_value = 110.5
+        self.tick()
+        self.windows["editor"]["output"] = "DP-1"
+        self.tick()
+        self.assertFalse(app.rect)
+        self.assign("editor", app.name)
+        self.tick()
+        self.assertEqual(app.rect[2:], (900, 600))
+
+    def test_same_panel_moves_away_then_rebinds(self):
+        self.clock.monotonic.return_value += 4
+        self.windows["panel"]["output"] = "DP-1"
+        self.tick()
+        self.desktop.reassign_panel.assert_called_once_with("panel", self.panel.name)
+        self.assertFalse(self.panel.rect)
+
+    def test_focus_changes_lru_and_dock_never_competes_for_app_slots(self):
+        first = self.open_window("first")
+        second = self.open_window("second")
+        self.send(first, "focus")
+        third = self.open_window("third")
+        self.desktop.minimize.assert_called_once_with("second")
+        self.assertIsNone(third)
+        self.clock.monotonic.return_value += 1
+        self.tick()
+        third = self.session.by_id("third")
+        self.assertIsNotNone(third)
+        self.assertEqual(third.number, second.number)
+        self.assertIs(self.session.slots[0], self.panel)
+        self.assertIs(self.session.by_id("first"), first)
+        self.assertEqual(self.link.control.call_args_list[-2:], [
+            call("slot_close", slot=second.number, generation=second.generation),
+            call("slot_open", slot=second.number, generation=third.generation, title="third"),
+        ])
+
+    def test_stale_controls_cannot_target_reused_slot(self):
+        old = self.open_window("old")
+        del self.windows["old"]
+        new = self.open_window("new")
+        self.assertNotEqual(old.generation, new.generation)
+        self.assertIsNotNone(new)
+        self.assertNotEqual(new.number, old.number)
+        used = new.used
+        self.send(old, "ready")
+        self.send(old, "focus")
+        self.send(old, "input", kind="down")
+        self.send(old, "resize", width=900, height=600)
+        self.send(old, "minimize")
+        self.clock.monotonic.return_value += 1
+        self.tick()
+        self.assertIs(self.session.by_id("new"), new)
+        self.assertEqual(new.used, used)
+        self.assertEqual(new.size, (1280, 800))
+        self.capture.assert_not_called()
+        self.outputs.input.assert_not_called()
+        self.desktop.minimize.assert_not_called()
+        self.send(new, "input", kind="down")
+        self.assertEqual(self.outputs.input.call_args.args[0], (18000, 0, 1280, 800))
+
+    def test_native_x_waits_for_kwin_minimize_then_allows_restore(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        stream = app.capture
+        self.send(app, "minimize")
+        self.desktop.minimize.assert_called_once_with("editor")
+        stream.stop.assert_called_once_with()
+        self.desktop.release.assert_called_once_with("editor")
+        self.outputs.remove.assert_called_once_with(app.number)
+        self.tick()  # KWin still reports the old unminimized state.
+        self.assertIsNone(self.session.by_id("editor"))
+        self.windows["editor"]["minimized"] = True
+        self.tick()
+        self.assertIsNone(self.session.by_id("editor"))
+        self.windows["editor"]["minimized"] = False
+        self.tick()
+        restored = self.session.by_id("editor")
+        self.assertGreater(restored.generation, app.generation)
+        self.link.control.assert_called_with("slot_open", slot=restored.number,
+                                             generation=restored.generation, title="editor")
+
+    def test_recreated_panel_keeps_output_and_original_release_owner(self):
+        self.send(self.panel, "ready")
+        stream = self.panel.capture
+        old = self.panel.generation
+        panel = self.windows.pop("panel")
+        self.tick()
+        stream.stop.assert_called_once_with()
+        self.windows["replacement"] = dict(panel, id="replacement")
+        self.tick()
+        dock = self.session.slots[0]
+        self.assertGreater(dock.generation, old)
+        self.link.control.assert_called_with("slot_open", slot=0,
+                                             generation=dock.generation, title="KDE")
+        self.session.command(dict(type="ready", slot=0, generation=old))
+        self.assertIsNone(dock.capture)
+        self.send(dock, "ready")
+        self.assertEqual(self.capture.call_args.args[0], "replacement")
+        self.outputs.create.assert_called_once_with(0, (1280, 800))
+        self.session.close()
+        self.desktop.release.assert_called_once_with("panel")
+        self.outputs.remove.assert_called_once_with(0)
+
+    def test_panel_popup_switches_capture_and_input_to_whole_output(self):
+        self.send(self.panel, "ready")
+        panel_stream = self.panel.capture
+        self.popups.append(dict(output=self.panel.name))
+        self.tick()
+        panel_stream.stop.assert_called_once_with()
+        self.assertIsNone(self.capture.call_args.args[0])
+        self.assertEqual(self.capture.call_args.kwargs["node"], 50)
+        self.send(self.panel, "input", kind="down")
+        self.assertEqual(self.outputs.input.call_args.args[0], (10000, 0, 1280, 800))
+        self.popups.clear()
+        self.tick()
+        self.assertEqual(self.capture.call_args.args[0], "panel")
+        self.assertEqual(self.panel.rect, (10000, 0, 1280, 64))
+
+    def test_resize_coalesces_and_waits_for_new_geometry_before_capture(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        stream = app.capture
+        self.outputs.create.reset_mock()
+        self.send(app, "resize", width=900, height=600)
+        self.clock.monotonic.return_value += .25
+        self.send(app, "resize", width=1001, height=701)
+        self.clock.monotonic.return_value += .2
+        self.tick()
+        self.outputs.create.assert_not_called()
+        stream.stop.assert_not_called()
+        self.clock.monotonic.return_value += .2
+        self.tick()
+        stream.stop.assert_called_once_with()
+        self.outputs.create.assert_called_once_with(app.number, (1000, 700))
+        self.assertIsNone(app.capture)
+        self.send(app, "input", kind="down")
+        self.outputs.input.assert_not_called()
+        self.tick()
+        app.capture.start.assert_called_once_with()
+        self.assertEqual(app.rect, (14000, 0, 1000, 700))
+
+    def test_ready_restarts_capture_and_only_current_stream_can_publish_kst1(self):
+        app = self.open_window("editor")
+        self.capture.assert_not_called()
+        self.send(app, "ready")
+        old_publish = self.capture.call_args.args[1]
+        self.send(app, "ready")
+        publish = self.capture.call_args.args[1]
+        payload = b"\x00\x00\x00\x01\x65" + bytes(range(256)) * 256
+        pts = 2**40 + 17
+        old_publish(payload, pts, 1280, 800)
+        self.link.frame.assert_not_called()
+        publish(payload, pts, 1280, 800)
+        self.link.frame.assert_called_once()
+        packet, = self.link.frame.call_args.args
+        magic, header_len, data_len = struct.unpack("!4sHI", packet[:10])
+        self.assertEqual(magic, b"KST1")
+        self.assertEqual(data_len, len(payload))
+        self.assertEqual(json.loads(packet[10:10 + header_len]), dict(
+            slot=app.number, generation=app.generation, pts_us=pts, width=1280, height=800))
+        self.assertEqual(packet[10 + header_len:], payload)
+
+
+if __name__ == "__main__":
+    unittest.main()

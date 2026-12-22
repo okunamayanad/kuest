@@ -1,0 +1,38 @@
+# Kuest v1
+
+The launcher owns an ADB reverse mapping on TCP 19001. The host listens on
+127.0.0.1. One connection carries control and video for all slots. Use only
+with a trusted PC and headset. The protocol has no application-level authentication.
+
+## Control
+
+Each control record is one UTF-8 JSON object followed by LF. The first byte is
+`{`. Quest sends `{"type":"hello","version":1}` and receives `welcome` with
+the same version. The host sends `ping` and the client answers `pong`.
+Either side can send `off` to end the session.
+
+Slot messages include integer `slot` and `generation`. Slot 0 belongs to
+Plasma. Slots 1–11 carry apps. Replacing a slot or the Plasma UUID increments
+the generation. Ignore data for older generations.
+
+| Direction | type | Additional fields and effect |
+| --- | --- | --- |
+| Host → Quest | slot_open | title. Create a task or bind the existing dock |
+| Host → Quest | slot_close | Finish the matching app task without sending minimize |
+| Quest → host | ready | Surface available. Start a fresh AVC stream |
+| Quest → host | resize | width, height in root view pixels. Debounced on both ends |
+| Quest → host | focus | Refresh last use |
+| Quest → host | minimize | Minimize the corresponding KWin window |
+| Quest → host | input | kind is move, down, up or scroll. x and y are normalized video coordinates. Optional button is a Linux button code. dx and dy are scroll deltas |
+
+## Video
+
+Each binary record starts with ASCII `KST1`, a big-endian unsigned 16-bit
+header length, then a big-endian unsigned 32-bit payload length. The next bytes
+are a UTF-8 JSON header followed by one Annex B H.264 access unit (up to 16 MiB).
+Header fields are slot, generation, width, height and pts_us. Dimensions describe
+the encoded frame and can differ from the Quest view. The client fits the video
+without stretching it and maps pointer input within that view.
+
+The separate legacy host option `--window UUID` serves a single length-prefixed
+AVC stream for older clients on localhost port 9001. The current APK uses v1.
