@@ -1,12 +1,16 @@
 package dev.kuest.popup;
 
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
@@ -15,8 +19,13 @@ import android.widget.TextView;
 /** Standalone geometry probe. No Kuest connection, overlay permission or second Activity. */
 public final class PopupActivity extends Activity {
     private static final String TAG = "KuestPopup";
+    private static final String[] BACKGROUNDS = {"Şeffaf", "Yarı", "Opak"};
+    private static final int[] COLORS = {Color.TRANSPARENT, 0x804678aa, 0xff4678aa};
     private FrameLayout root;
     private LinearLayout dock;
+    private TextView background;
+    private View edge;
+    private int level, blankTaps;
     private PopupWindow popup;
     private TextView selected;
     private int taps;
@@ -45,10 +54,12 @@ public final class PopupActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().setFormat(PixelFormat.TRANSLUCENT);
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xff101722);
         // Mark the actual task boundary independently of the popup.
-        View edge = new View(this);
+        edge = new View(this);
         edge.setBackgroundColor(0xff81e4cf);
         root.addView(edge, new FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP));
         dock = new LinearLayout(this);
@@ -65,11 +76,45 @@ public final class PopupActivity extends Activity {
             p.setMargins(dp(4), 0, dp(4), 0);
             dock.addView(button, p);
         }
-        root.setOnClickListener(v -> dismiss());
+        background = label("", 0xffffffff);
+        background.setTextSize(14);
+        background.setOnClickListener(v -> {
+            level = (level + 1) % COLORS.length;
+            blankTaps = 0;
+            updateBackground();
+        });
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(44), 1);
+        p.setMargins(dp(4), 0, dp(4), 0);
+        dock.addView(background, p);
+        updateBackground();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol || b - t != ob - ot) dismiss();
         });
         setContentView(root);
+    }
+
+    private void updateBackground() {
+        root.setBackgroundColor(COLORS[level]);
+        edge.setVisibility(level == 0 ? View.INVISIBLE : View.VISIBLE);
+        style(background, false);
+        background.setText(BACKGROUNDS[level] + " · " + blankTaps);
+        Log.i(TAG, "task=" + getTaskId() + " background=" + BACKGROUNDS[level]
+                + " blankTaps=" + blankTaps);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        // Observe delivery without adding a clickable view over the transparent area.
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            int[] at = new int[2];
+            root.getLocationOnScreen(at);
+            float x = event.getRawX() - at[0], y = event.getRawY() - at[1];
+            if (x >= 0 && x < root.getWidth() && y >= 0 && y < dock.getTop()) {
+                blankTaps++;
+                updateBackground();
+                dismiss();
+            }
+        }
+        return super.dispatchTouchEvent(event);
     }
 
     private void toggle(TextView button, int mode) {
