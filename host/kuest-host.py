@@ -91,7 +91,8 @@ def serve(sock, args, stopping):
         outputs = Outputs(desktop, cleanup)
         stack.callback(outputs.close)
         session = Session(desktop, outputs, link, Capture, limit=args.limit,
-                          pids=args.pid, bitrate=args.bitrate)
+                          pids=args.pid, bitrate=args.bitrate,
+                          dock_regions=hello.get("dock_regions") is True)
         stack.callback(session.close)
         stack.callback(link.control, "off")
         log.info("Quest connected, entering headset mode")
@@ -103,7 +104,7 @@ def serve(sock, args, stopping):
                 next_ping = now + 1
             if now >= next_scan:
                 session.reconcile()
-                next_scan = time.monotonic() + .20
+                next_scan = time.monotonic() + (.08 if session.dock_regions else .20)
             try:
                 cmd = link.inbox.get(timeout=.025)
             except queue.Empty:

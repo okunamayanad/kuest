@@ -8,10 +8,44 @@ import time
 log = logging.getLogger("kuest")
 
 
-def encode_frame(slot, generation, data, pts_us, width, height):
-    header = json.dumps(dict(slot=slot, generation=generation, width=width,
-                             height=height, pts_us=pts_us), separators=(",", ":")).encode()
+def encode_frame(slot, generation, data, pts_us, width, height, regions=None):
+    fields = dict(slot=slot, generation=generation, width=width, height=height, pts_us=pts_us)
+    if regions is not None:
+        fields["regions"] = regions
+    header = json.dumps(fields, separators=(",", ":")).encode()
     return struct.pack("!4sHI", b"KST1", len(header), len(data)) + header + data
+
+
+def visible_regions(screen, panel, popups):
+    """KWin logical coordinates to normalized bounds of the dock's video."""
+    x, y = screen["x"], screen["y"]
+    width, height = screen["width"], screen["height"]
+    if width <= 0 or height <= 0:
+        return ()
+
+    def bounds(w):
+        left, top = w["x"] - x, w["y"] - y
+        right, bottom = left + w["width"], top + w["height"]
+        if max(0, left) < min(width, right) and max(0, top) < min(height, bottom):
+            return (max(0, left / width), max(0, top / height),
+                    min(1, right / width), min(1, bottom / height))
+
+    # A floating Plasma panel includes equal wallpaper margins in its KWin
+    # frame. Plasma reports the actual panel thickness in logical pixels.
+    thickness = panel.get("floating_height", 0)
+    if 0 < thickness < panel["height"] and panel["width"] > panel["height"]:
+        margin = (panel["height"] - thickness) / 2
+        panel = dict(panel, x=panel["x"] + margin, y=panel["y"] + margin,
+                     width=panel["width"] - margin * 2, height=thickness)
+    panel_rect = bounds(panel)
+    if not panel_rect:
+        return ()
+    regions = [panel_rect]
+    for popup in popups:
+        if popup["output"] == screen["name"] and (rect := bounds(popup)):
+            regions.append(rect)
+    # Replace the tuple atomically for the encoder thread.
+    return tuple(regions[:64])
 
 
 def size(width, height):
@@ -34,17 +68,20 @@ class Slot:
     rect: tuple = ()
     pending: tuple = ()
     full_dock: bool = False
+    regions: tuple | None = None
     retry: float = 0
     announced: float = 0
     placed: float = 0
 
 
 class Session:
-    def __init__(self, desktop, outputs, link, capture, *, limit=11, pids=None, bitrate=6000):
+    def __init__(self, desktop, outputs, link, capture, *, limit=11, pids=None, bitrate=6000,
+                 dock_regions=False):
         if not 1 <= limit <= 11:
             raise ValueError("Application capacity must be between 1 and 11")
         self.desktop, self.outputs, self.link = desktop, outputs, link
         self.capture, self.limit, self.pids, self.bitrate = capture, limit, pids, bitrate
+        self.dock_regions = dock_regions
         self.slots = {}
         self.generations = 0
         self.focused = None
@@ -66,10 +103,10 @@ class Session:
 
         def publish(data, pts, width, height):
             if s.capture is stream:
-                self.link.frame(encode_frame(s.number, s.generation, data, pts, width, height))
+                self.link.frame(encode_frame(s.number, s.generation, data, pts, width, height, s.regions))
 
-        # Only the isolated panel output is needed while Plasma displays
-        # a separate launcher/menu surface outside the panel rectangle.
+        # The transparent dock keeps a single output node across popup changes.
+        # Other slots always use per-window capture.
         opts = dict(node=s.node) if s.full_dock else {}
         stream = self.capture(None if s.full_dock else s.uuid, publish, bitrate=self.bitrate, **opts)
         s.capture = stream
@@ -156,6 +193,13 @@ class Session:
                 dims = size(w, h)
                 s.pending = () if dims == s.size else (time.monotonic() + .35, dims)
         elif kind == "input" and s.rect:
+            if s.regions is not None and msg["kind"] in ("down", "scroll"):
+                # A press outside an open menu dismisses the Plasma grab.
+                # Never click through an idle transparent area to the desktop.
+                hit = any(l <= msg["x"] < r and t <= msg["y"] < b
+                          for l, t, r, b in s.regions)
+                if not hit and (len(s.regions) <= 1 or msg["kind"] == "scroll"):
+                    return
             if msg["kind"] in ("down", "scroll"):
                 s.used = time.monotonic_ns()
             self.outputs.input(s.rect, msg)
@@ -177,6 +221,7 @@ class Session:
             self.stop_video(dock)
             dock.rect = ()
             dock.full_dock = False
+            dock.regions = None
             replacement = next((w for w in panels if w["output"] == dock.name), None)
             if replacement:
                 dock.uuid = replacement["id"]
@@ -207,11 +252,17 @@ class Session:
                 if now - s.placed > 5:
                     raise RuntimeError(f"Window did not reach {s.name}, got {w['output']}")
                 continue
-            popup = not s.number and any(p["output"] == s.name for p in state.get("popups", []))
-            if popup != s.full_dock:
-                self.stop_video(s)
-                s.full_dock = popup
-            r = screens[s.name] if popup else w
+            if not s.number and self.dock_regions:
+                r = screens[s.name]
+                s.regions = visible_regions(r, w, state.get("popups", []))
+                s.full_dock = True
+            else:
+                # Older APKs cannot hide the wallpaper, so use the panel when idle.
+                popup = not s.number and any(p["output"] == s.name for p in state.get("popups", []))
+                if popup != s.full_dock:
+                    self.stop_video(s)
+                    s.full_dock = popup
+                r = screens[s.name] if popup else w
             s.rect = tuple(r[k] for k in ("x", "y", "width", "height"))
             if s.capture and s.capture.failed and now >= s.retry:
                 log.warning("retrying capture slot=%d", s.number)

@@ -36,3 +36,20 @@ without stretching it and maps pointer input within that view.
 
 The separate legacy host option `--window UUID` serves a single length-prefixed
 AVC stream for older clients on localhost port 9001. The current APK uses v1.
+
+## Transparent dock
+
+An optional `"dock_regions":true` in the client hello enables a stable video
+stream for slot 0. The host captures only the virtual output dedicated to Plasma.
+Opening or dismissing a popup changes the visible rectangles in the KST1 header
+without changing the video size, decoder, task or input coordinate system.
+
+`regions` contains up to 64 normalized `[left, top, right, bottom]` rectangles.
+The first is the visible panel, followed by popup rectangles clipped to that
+output. An empty array hides the entire frame. The client uses presentation
+timestamps to associate masks with decoded frames and bottom-aligns the panel.
+The AVC payload still includes the background of the isolated output. The mask
+controls presentation only. Pointer coordinates remain relative to that output.
+
+For older clients the host keeps the original panel and popup capture behavior.
+If the header lacks regions, the client draws the whole legacy frame.

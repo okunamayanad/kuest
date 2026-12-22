@@ -52,6 +52,7 @@ class Desktop:
         self.plugin = "kuest_" + uuid.uuid4().hex
         self.sequence = 0
         self.panels = {}
+        self.panel_heights = {}
         self.started = False
 
     def start(self):
@@ -91,7 +92,11 @@ class Desktop:
         return response["data"]
 
     def snapshot(self):
-        return self.call("snapshot")
+        state = self.call("snapshot")
+        for window in state["windows"]:
+            if window["dock"] and window["output"] in self.panel_heights:
+                window["floating_height"] = self.panel_heights[window["output"]]
+        return state
 
     def plasma(self, code):
         api = self.interface("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell")
@@ -103,10 +108,18 @@ class Desktop:
                 var p=panelById({int(panel)}), target=screenForConnector({json.dumps(connector)});
                 if (!p) print("gone");
                 else if (target < 0 || target >= screenCount) print("wait");
-                else {{ p.screen = target; print(p.screen === target ? "ok" : "wait"); }}
+                else {{
+                    p.screen = target;
+                    if (p.screen !== target) print("wait");
+                    else print(p.floating && p.location === "bottom" ? p.height : 0);
+                }}
             """)
-            if result in ("ok", "gone"):
-                return result == "ok"
+            if result == "gone":
+                return False
+            if result.isdecimal():
+                if connector.startswith("Virtual-kuest-"):
+                    self.panel_heights[connector] = int(result)
+                return True
             time.sleep(.08)
         raise RuntimeError(f"Plasma could not place panel on {connector}: {result}")
 

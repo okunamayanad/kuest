@@ -10,7 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kuest_host import Session
 
 
-class SessionTests(unittest.TestCase):
+class SessionFixture(unittest.TestCase):
+    options = {}
+
     def setUp(self):
         self.clock = self.enterContext(patch("kuest_host.time"))
         self.clock.monotonic.return_value = 100.0
@@ -28,7 +30,8 @@ class SessionTests(unittest.TestCase):
         self.outputs.remove.side_effect = self.screens.pop
         self.link = Mock()
         self.capture = Mock(side_effect=lambda *args, **kwargs: Mock(failed=False))
-        self.session = Session(self.desktop, self.outputs, self.link, self.capture, limit=2)
+        self.session = Session(self.desktop, self.outputs, self.link, self.capture, limit=2,
+                               **self.options)
         self.tick = self.session.reconcile
         self.panel = self.open_window("panel", dock=True)
 
@@ -57,6 +60,8 @@ class SessionTests(unittest.TestCase):
         self.session.command(dict(type=action, slot=slot.number,
                                   generation=slot.generation, **fields))
 
+
+class SessionTests(SessionFixture):
     def test_late_resize_allows_asynchronous_kwin_placement(self):
         app = self.open_window("editor")
         self.send(app, "ready")
@@ -222,6 +227,84 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(json.loads(packet[10:10 + header_len]), dict(
             slot=app.number, generation=app.generation, pts_us=pts, width=1280, height=800))
         self.assertEqual(packet[10 + header_len:], payload)
+
+
+class DockRegionTests(SessionFixture):
+    options = dict(dock_regions=True)
+
+    def test_floating_panel_excludes_wallpaper_margin(self):
+        self.windows["panel"].update(y=738, height=62, floating_height=46)
+        self.tick()
+        self.send(self.panel, "ready")
+        publish = self.capture.call_args.args[1]
+        self.assertEqual(self.header(publish)["regions"],
+                         [[8/1280, 746/800, 1272/1280, 792/800]])
+
+    def header(self, publish):
+        self.link.frame.reset_mock()
+        publish(b"frame", 123, 1280, 800)
+        self.link.frame.assert_called_once()
+        packet, = self.link.frame.call_args.args
+        magic, length, _ = struct.unpack("!4sHI", packet[:10])
+        self.assertEqual(magic, b"KST1")
+        return json.loads(packet[10:10 + length])
+
+    def test_popup_regions_update_on_one_output_stream(self):
+        self.windows["panel"].update(x=10160, y=736, width=960)
+        self.tick()
+        self.send(self.panel, "ready")
+        self.assertEqual(self.panel.rect, (10000, 0, 1280, 800))
+        self.assertIsNone(self.capture.call_args.args[0])
+        self.assertEqual(self.capture.call_args.kwargs["node"], 50)
+        publish = self.capture.call_args.args[1]
+        panel = [.125, .92, .875, 1]
+        self.assertEqual(self.header(publish)["regions"], [panel])
+
+        self.popups.extend([
+            dict(output=self.panel.name, x=9840, y=400, width=480, height=320),
+            dict(output=self.panel.name, x=10960, y=-80, width=480, height=280),
+            dict(output=self.panel.name, x=11280, y=0, width=80, height=80),
+            dict(output=self.panel.name, x=10400, y=0, width=0, height=80),
+            dict(output="DP-1", x=10400, y=0, width=80, height=80),
+        ])
+        self.tick()
+        self.assertEqual(self.header(publish)["regions"],
+                         [panel, [0, .5, .25, .9], [.75, 0, 1, .25]])
+        self.popups[0].update(x=10320, y=560)
+        self.popups.pop(1)
+        self.tick()
+        self.assertEqual(self.header(publish)["regions"], [panel, [.25, .7, .625, 1]])
+        self.popups.clear()
+        self.tick()
+        self.assertEqual(self.header(publish)["regions"], [panel])
+        self.capture.assert_called_once()
+        self.panel.capture.stop.assert_not_called()
+
+    def test_popup_dismissal_keeps_input_relative_to_output(self):
+        self.send(self.panel, "ready")
+        self.popups.append(dict(output=self.panel.name, x=10320, y=200, width=640, height=400))
+        self.tick()
+        self.send(self.panel, "input", kind="down", x=.5, y=.5)
+        self.popups.clear()
+        self.tick()
+        self.send(self.panel, "input", kind="up", x=.5, y=.5)
+        self.send(self.panel, "input", kind="down", x=.5, y=.5)
+        self.send(self.panel, "input", kind="down", x=.5, y=.04)
+        screen = (10000, 0, 1280, 800)
+        event = dict(type="input", slot=0, generation=self.panel.generation, x=.5)
+        self.assertEqual(self.outputs.input.call_args_list, [
+            call(screen, dict(event, kind="down", y=.5)),
+            call(screen, dict(event, kind="up", y=.5)),
+            call(screen, dict(event, kind="down", y=.04)),
+        ])
+
+    def test_app_video_still_captures_window_without_regions(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        uuid, publish = self.capture.call_args.args
+        self.assertEqual(uuid, "editor")
+        self.assertEqual(self.header(publish), dict(slot=app.number, generation=app.generation,
+                                                    width=1280, height=800, pts_us=123))
 
 
 if __name__ == "__main__":
