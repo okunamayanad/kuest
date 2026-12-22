@@ -2,16 +2,22 @@ package dev.kuest;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.ColorDrawable;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.util.LongSparseArray;
+import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
+import android.view.View;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import java.nio.ByteBuffer;
 
@@ -27,6 +33,9 @@ public class StreamActivity
     private boolean dock, active, hostClosed, sentReady, firstFrame;
     private int pressedButton;
     private AspectSurfaceView surfaceView;
+    private View video;
+    private DockView dockView;
+    private final LongSparseArray<float[]> pendingMasks = new LongSparseArray<>();
     private FrameLayout root;
     private MediaCodec decoder;
     private Surface surface;
@@ -61,14 +70,31 @@ public class StreamActivity
             return;
         }
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
-        surfaceView = new AspectSurfaceView(this);
-        root.addView(
-            surfaceView, new FrameLayout.LayoutParams(-1, -1, android.view.Gravity.CENTER));
-        surfaceView.getHolder().addCallback(this);
-        surfaceView.setOnTouchListener((v, e) -> handleTouch(e));
-        surfaceView.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
-        root.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
+        if (dock) {
+            getWindow().setFormat(PixelFormat.TRANSLUCENT);
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+            dockView = new DockView(this, next -> {
+                surface = next;
+                if (next == null) {
+                    sentReady = false;
+                    releaseDecoder();
+                } else {
+                    maybeReady();
+                }
+            });
+            video = dockView;
+        } else {
+            root.setBackgroundColor(Color.BLACK);
+            surfaceView = new AspectSurfaceView(this);
+            surfaceView.getHolder().addCallback(this);
+            video = surfaceView;
+            root.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
+        }
+        int gravity = dock ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
+        root.addView(video, new FrameLayout.LayoutParams(-1, -1, gravity));
+        video.setOnTouchListener((v, e) -> handleTouch(e));
+        video.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (!dock) {
                 main.removeCallbacks(sendResize);
@@ -141,8 +167,8 @@ public class StreamActivity
     }
 
     @Override
-    public void onFrame(
-        int slot, int frameGeneration, int width, int height, long ptsUs, byte[] data) {
+    public void onFrame(int slot, int frameGeneration, int width, int height, long ptsUs,
+        byte[] data, float[] regions) {
         if (slot != streamId || frameGeneration != generation || surface == null || !active
             || hostClosed)
             return;
@@ -151,7 +177,10 @@ public class StreamActivity
         if (width != decoderWidth || height != decoderHeight) {
             decoderWidth = width;
             decoderHeight = height;
-            surfaceView.setVideoSize(width, height);
+            if (dock)
+                dockView.setVideoSize(width, height);
+            else
+                surfaceView.setVideoSize(width, height);
             releaseDecoder();
         }
         if (decoder == null)
@@ -167,6 +196,11 @@ public class StreamActivity
                 b.clear();
                 b.put(data);
                 decoder.queueInputBuffer(input, 0, data.length, ptsUs, 0);
+                if (dock) {
+                    if (pendingMasks.size() >= 64)
+                        pendingMasks.removeAt(0);
+                    pendingMasks.put(ptsUs, regions);
+                }
             } else {
                 throw new IllegalStateException("AVC input queue full");
             }
@@ -201,6 +235,10 @@ public class StreamActivity
                 int out = decoder.dequeueOutputBuffer(info, 0);
                 if (out < 0)
                     break;
+                if (dock) {
+                    dockView.setRegions(pendingMasks.get(info.presentationTimeUs));
+                    pendingMasks.remove(info.presentationTimeUs);
+                }
                 decoder.releaseOutputBuffer(out, true);
                 if (!firstFrame) {
                     firstFrame = true;
@@ -219,6 +257,9 @@ public class StreamActivity
         main.postDelayed(this::maybeReady, 250);
     }
     private void releaseDecoder() {
+        pendingMasks.clear();
+        if (dockView != null)
+            dockView.setRegions(null);
         main.removeCallbacks(drain);
         if (decoder != null) {
             try {
@@ -263,7 +304,12 @@ public class StreamActivity
         if ((e.getSource() & InputDevice.SOURCE_CLASS_POINTER) == 0)
             return false;
         float[] p = normalized(e.getX(), e.getY());
-        if ((e.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE)) {
+        if (dock && e.getActionMasked() == MotionEvent.ACTION_HOVER_EXIT) {
+            HostConnection.get().input(streamId, generation, "move", 0.5f, 0, 0, 0, 0);
+            return true;
+        }
+        if (e.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE
+            || (dock && e.getActionMasked() == MotionEvent.ACTION_HOVER_ENTER)) {
             HostConnection.get().input(streamId, generation, "move", p[0], p[1], 0, 0, 0);
             return true;
         }
@@ -285,8 +331,8 @@ public class StreamActivity
         return 272;
     }
     private float[] normalized(float x, float y) {
-        return new float[] {Math.max(0, Math.min(1, x / Math.max(1, surfaceView.getWidth()))),
-            Math.max(0, Math.min(1, y / Math.max(1, surfaceView.getHeight())))};
+        return new float[] {Math.max(0, Math.min(1, x / Math.max(1, video.getWidth()))),
+            Math.max(0, Math.min(1, y / Math.max(1, video.getHeight())))};
     }
 
     @Override

@@ -1,10 +1,10 @@
 ---
 type: design
-updated: 2026-11-19
+updated: 2026-12-22
 ---
 # kuest design
 
-**Last updated:** 2026-11-19
+**Last updated:** 2026-12-22
 
 ## What kuest is
 Each Linux app window shows up as **its own native Meta Quest 3 window**.
@@ -60,8 +60,13 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
   - tiling entries in `kwinrc`
 
 ### Capture
-- We use **KWin's per-window capture directly** (`zkde_screencast_unstable_v1.stream_window`), **not** the screen-share portal. That means **no "pick a window" popup.**
+- For app windows we use **KWin's per-window capture directly** (`zkde_screencast_unstable_v1.stream_window`), **not** the screen-share portal. That means **no "pick a window" popup.**
 - Popup menus are included in their window's capture. Dialogs are separate windows.
+
+The dock uses the existing Plasma task manager panel at the bottom of one
+transparent Quest window. Its launcher, previews and tooltips appear above it
+in the same window. Opening them keeps the dock's scale and position fixed.
+KDE owns the controls and the minimize and restore behavior.
 
 ### Input
 - Input from the Quest goes into KWin, through **EIS** or **fake-input**.

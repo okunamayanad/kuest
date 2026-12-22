@@ -24,7 +24,8 @@ import org.json.JSONObject;
 /** One reconnecting connection shared by the dock and all app windows. */
 public final class HostConnection {
     public interface Listener {
-        void onFrame(int slot, int generation, int width, int height, long ptsUs, byte[] data);
+        void onFrame(int slot, int generation, int width, int height, long ptsUs, byte[] data,
+            float[] regions);
         void onSlotOpen(int slot, int generation, String title);
         void onSlotClose(int slot, int generation);
         void onHostOff();
@@ -154,7 +155,8 @@ public final class HostConnection {
                 ++connectionEpoch;
                 connected = true;
                 backoff = 400;
-                writeDirect(candidate.getOutputStream(), "{\"type\":\"hello\",\"version\":1}");
+                writeDirect(candidate.getOutputStream(),
+                    "{\"type\":\"hello\",\"version\":1,\"dock_regions\":true}");
                 state(true, "Connected");
                 readLoop(candidate);
             } catch (Exception e) {
@@ -260,7 +262,8 @@ public final class HostConnection {
             int slot = o.optInt("slot", -1), gen = o.optInt("generation", 0);
             if (valid(slot))
                 deliver(slot, gen, o.optInt("width", 1280), o.optInt("height", 800),
-                    o.optLong("pts_us", System.nanoTime() / 1000), payload, connectionEpoch);
+                    o.optLong("pts_us", System.nanoTime() / 1000), payload, connectionEpoch,
+                    slot == 0 ? DockView.parseRegions(o.optJSONArray("regions")) : null);
         } catch (Exception e) {
             throw new IOException("bad KST1 header", e);
         }
@@ -274,8 +277,8 @@ public final class HostConnection {
     private boolean valid(int slot) {
         return slot >= 0 && slot <= HostProtocol.MAX_STREAM_ID;
     }
-    private void deliver(
-        int slot, int generation, int width, int height, long pts, byte[] frame, long epoch) {
+    private void deliver(int slot, int generation, int width, int height, long pts, byte[] frame,
+        long epoch, float[] regions) {
         Listener l = listeners.get(slot);
         if (l == null)
             return;
@@ -285,7 +288,7 @@ public final class HostConnection {
         main.post(() -> {
             try {
                 if (epoch == connectionEpoch && listeners.get(slot) == l)
-                    l.onFrame(slot, generation, width, height, pts, frame);
+                    l.onFrame(slot, generation, width, height, pts, frame, regions);
             } finally {
                 frameBudget.release();
             }

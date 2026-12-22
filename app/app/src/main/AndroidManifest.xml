@@ -6,9 +6,9 @@
     <activity android:name=".StreamActivity" android:screenOrientation="landscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density" android:resizeableActivity="true" android:documentLaunchMode="always" android:exported="false">
       <layout android:defaultWidth="1280dp" android:defaultHeight="800dp" android:minWidth="320dp" android:minHeight="240dp" />
     </activity>
-    <activity android:name=".MainActivity" android:screenOrientation="landscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density" android:resizeableActivity="true" android:exported="true">
+    <activity android:name=".MainActivity" android:theme="@style/DockTheme" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density" android:resizeableActivity="true" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-      <layout android:defaultWidth="1280dp" android:defaultHeight="240dp" android:minWidth="320dp" android:minHeight="120dp" />
+      <layout android:defaultWidth="1280dp" android:defaultHeight="540dp" android:minWidth="320dp" android:minHeight="120dp" />
     </activity>
   </application>
 </manifest>

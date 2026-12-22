@@ -35,6 +35,9 @@ Bu komut ön planda çalışır. Kapatmak için Ctrl+C veya ayrı bir terminalde
 
 - Açılışta mevcut ve yeni uygulamalar ile diyaloglar ayrı sanal ekranlara taşınır.
   Fiziksel ekranlar bağlı kalır. Küçültülmüş pencereler açılmaz.
+- KDE paneli şeffaf dock penceresinin altına yerleşir. Menü, önizleme ve
+  araç ipuçları aynı pencerenin içinde açılır. Bu özellik için hem host
+  hem de Quest APK’sı güncel olmalıdır.
 - Görev yöneticisi ve uygulama menüsü KDE'ye aittir. Görev yöneticisinde yalnızca
   geçerli ekranı gösteren filtre kapalı olmalı. Gruplama ve tıklama davranışı KDE ayarlarını izler.
 - Horizon uygulama görevini kaldırdığında Linux penceresi küçültülür.
