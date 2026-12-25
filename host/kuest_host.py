@@ -71,7 +71,7 @@ class Slot:
     regions: tuple | None = None
     retry: float = 0
     announced: float = 0
-    placed: float = 0
+    repair_after: float = 0
 
 
 class Session:
@@ -116,7 +116,7 @@ class Session:
     def place(self, s):
         s.name, s.node = self.outputs.create(s.number, s.size)
         self.desktop.assign(s.uuid, s.name)
-        s.placed = time.monotonic()
+        s.repair_after = 0
         log.info("assigned slot=%d output=%s size=%s", s.number, s.name, s.size)
 
     def add(self, window):
@@ -249,9 +249,16 @@ class Session:
                 return
             if w["output"] != s.name or s.name not in screens:
                 s.rect = ()
-                if now - s.placed > 5:
-                    raise RuntimeError(f"Window did not reach {s.name}, got {w['output']}")
+                # Hotplug can briefly move even a long-established window.
+                # Let KWin settle, then retry only this assignment.
+                if not s.repair_after:
+                    s.repair_after = now + .5
+                elif now >= s.repair_after and s.name in screens:
+                    log.warning("repairing slot=%d expected=%s got=%s", s.number, s.name, w["output"])
+                    self.desktop.repair(s.uuid)
+                    s.repair_after = now + 2
                 continue
+            s.repair_after = 0
             if not s.number and self.dock_regions:
                 r = screens[s.name]
                 s.regions = visible_regions(r, w, state.get("popups", []))

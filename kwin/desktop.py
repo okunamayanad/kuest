@@ -153,6 +153,9 @@ class Desktop:
             self.call("assign", id=key, output=output,
                       maxH=bool(info.get("maximizeHorizontal")), maxV=bool(info.get("maximizeVertical")))
 
+    def repair(self, key):
+        self.call("repair", id=key)
+
     def reassign_panel(self, key, output):
         panel, original = self.panels[key]
         try:

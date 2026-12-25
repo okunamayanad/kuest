@@ -81,6 +81,7 @@
     function run(c) {
         if (c.op === "noop") return {};
         if (c.op === "snapshot") return snapshot();
+        if (c.op === "repair") { repair(c.id); return {}; }
         if (c.op === "release") { release(c.id); return {}; }
         if (c.op === "restore") { Object.keys(assignments).forEach(release); return {}; }
         const w = find(c.id);

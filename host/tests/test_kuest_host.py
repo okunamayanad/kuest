@@ -62,6 +62,46 @@ class SessionFixture(unittest.TestCase):
 
 
 class SessionTests(SessionFixture):
+    def test_minimize_can_temporarily_displace_an_established_window(self):
+        first = self.open_window("first")
+        other = self.open_window("other")
+        self.send(other, "ready")
+        self.clock.monotonic.return_value += 60
+        self.windows["first"]["minimized"] = True
+        self.windows["other"]["output"] = first.name
+        self.tick()
+        self.assertNotIn(first.number, self.session.slots)
+        self.assertFalse(other.rect)
+        self.desktop.repair.assert_not_called()
+        self.assign("other", other.name)
+        self.tick()
+        self.assertTrue(other.rect)
+        self.desktop.repair.assert_not_called()
+
+    def test_retry_only_displaced_window_when_destination_exists(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        self.windows["editor"]["output"] = "DP-1"
+        screen = self.screens.pop(app.number)
+        self.tick()
+        self.clock.monotonic.return_value += 6
+        self.tick()
+        self.desktop.repair.assert_not_called()
+        self.screens[app.number] = screen
+        self.tick()
+        self.tick()
+        self.desktop.repair.assert_called_once_with("editor")
+        self.assertFalse(app.rect)
+        self.send(app, "input", kind="down")
+        self.outputs.input.assert_not_called()
+        self.desktop.repair.side_effect = lambda key: self.assign(key, app.name)
+        self.clock.monotonic.return_value += 2
+        self.tick()
+        self.tick()
+        self.assertTrue(app.rect)
+        self.assertEqual(app.repair_after, 0)
+        self.assertTrue(self.panel.rect)
+
     def test_late_resize_allows_asynchronous_kwin_placement(self):
         app = self.open_window("editor")
         self.send(app, "ready")

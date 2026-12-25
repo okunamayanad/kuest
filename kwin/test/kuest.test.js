@@ -110,6 +110,25 @@ async function lifecycleThroughExchange() {
     assert.strictEqual(app.maximizeHorizontal, true, "release restores the saved maximize state");
 }
 
+async function repairAfterMissedOutputSignal() {
+    const physical = output("DP-1", 0, 0, 1920, 1080);
+    const virtual = output("Virtual-kuest-1", 3000, 0, 800, 600);
+    const app = windowObject("app", {output: physical});
+    const h = harness({windows: [app], outputs: [physical, virtual]});
+    h.queue(
+        {seq: 1, op: "assign", id: "app", output: virtual.name},
+        {toJSON() {
+            app.output = physical; // Hotplug without an outputChanged signal.
+            return {seq: 2, op: "repair", id: "app"};
+        }},
+        {seq: 3, op: "snapshot"},
+    );
+    h.start();
+    await h.wait();
+    assert.strictEqual(h.exchanges[2].error, undefined);
+    assert.strictEqual(h.exchanges[3].data.windows[0].output, virtual.name);
+}
+
 async function snapshotFiltersWindowsAndFindsPopups() {
     const physical = output("DP-1", 0, 0, 1920, 1080);
     const app = windowObject("app", {output: physical});
@@ -153,6 +172,7 @@ async function errorsAreReturnedThroughExchangeWithoutMutation() {
 
 (async () => {
     await lifecycleThroughExchange();
+    await repairAfterMissedOutputSignal();
     await snapshotFiltersWindowsAndFindsPopups();
     await errorsAreReturnedThroughExchangeWithoutMutation();
     console.log("kwin kuest DBus Exchange tests passed");
