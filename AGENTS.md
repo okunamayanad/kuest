@@ -26,3 +26,8 @@ Tests alone are not proof. **You must be able to *see* the change working.**
 
 ## Merging
 **No merge without a Quest test and proof.** Before merging, every PR is tested on a real Quest 3 and the proof is attached to the PR.
+
+## Commits
+- Each agent commits the changes it makes before handing work back.
+- Use a short, descriptive commit message that explains the change.
+- Leave unrelated changes and temporary files, such as logs, out of the commit.
