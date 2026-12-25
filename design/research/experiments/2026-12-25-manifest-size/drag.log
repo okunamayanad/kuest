@@ -1,0 +1,17 @@
+--------- beginning of main
+12-25 09:59:35.915 14766 14766 I KuestMinTest: A    min 480 × 500 dp    1152 × 920 dp task=14748 density=1.25 bounds=Rect(0, 0 - 1440, 1150)
+12-25 09:59:38.494 14766 14766 I KuestMinTest: A    min 480 × 500 dp    505 × 500 dp task=14748 density=1.25 bounds=Rect(0, 0 - 631, 625)
+12-25 09:59:40.949 14766 14766 I KuestMinTest: A    min 480 × 500 dp    1600 × 960 dp task=14748 density=1.25 bounds=Rect(0, 0 - 2000, 1200)
+12-25 09:59:45.175 14766 14766 I KuestMinTest: A    min 480 × 500 dp    505 × 500 dp task=14748 density=1.25 bounds=Rect(0, 0 - 631, 625)
+12-25 09:59:47.152 14766 14766 I KuestMinTest: A    min 480 × 500 dp    1600 × 960 dp task=14748 density=1.25 bounds=Rect(0, 0 - 2000, 1200)
+12-25 09:59:50.347 14766 14766 I KuestMinTest: B    min 1120 × 720 dp    1600 × 960 dp task=14750 density=1.25 bounds=Rect(0, 0 - 2000, 1200)
+--------- beginning of main
+12-25 10:04:23.655 14766 14766 I KuestMinTest: B    min 1120 × 720 dp    1120 × 720 dp task=14750 density=1.25 bounds=Rect(0, 0 - 1400, 900)
+09:59:37 #14747     mBounds=Rect(0, 0 - 1440, 1150) t14748}
+09:59:37 #14749     mBounds=Rect(0, 0 - 1400, 900) t14750}
+09:59:38 #14747     mBounds=Rect(0, 0 - 631, 625) t14748}
+09:59:41 #14747     mBounds=Rect(0, 0 - 2000, 1200) t14748}
+09:59:45 #14747     mBounds=Rect(0, 0 - 631, 625) t14748}
+09:59:47 #14747     mBounds=Rect(0, 0 - 2000, 1200) t14748}
+09:59:50 #14749     mBounds=Rect(0, 0 - 2000, 1200) t14750}
+10:04:24 #14749     mBounds=Rect(0, 0 - 1400, 900) t14750}

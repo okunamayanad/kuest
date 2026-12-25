@@ -1,0 +1,39 @@
+--------- beginning of main
+12-25 09:54:50.309 13295 13295 I SizeTest: A setLayout 900x600
+12-25 09:54:50.330 13295 13295 I SizeTest: A    task 14736  Panel 1600 × 1000  View 900 × 600  Target 500 × 320 – 900 × 600 density=1.25
+12-25 09:54:51.134 13295 13295 I SizeTest: B    task 14738  Panel 1600 × 1000  View 1600 × 1000  Target 1000 × 640 – 1500 × 960 density=1.25
+12-25 09:54:52.908 13295 13295 I SizeTest: B setLayout 1500x960
+12-25 09:54:52.932 13295 13295 I SizeTest: B    task 14738  Panel 1600 × 1000  View 1500 × 960  Target 1000 × 640 – 1500 × 960 density=1.25
+
+  * Task{99c25f4 #14735 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1600, 1000)
+    mCreatedByOrganizer=true
+    * Task{c4fad60 #14736 type=standard A=10207:dev.kuest.sizetest U=0 rootTaskId=14735 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      isSleeping=false
+      topResumedActivity=ActivityRecord{66e2d63 u0 dev.kuest.sizetest/.Panel t14736}
+--
+  * Task{a0e5f09 #14737 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1600, 1000)
+    mCreatedByOrganizer=true
+    * Task{ab4e2c5 #14738 type=standard A=10207:dev.kuest.sizetest U=0 rootTaskId=14737 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      mBounds=Rect(0, 0 - 1600, 1000)
+      isSleeping=false
+      topResumedActivity=ActivityRecord{85cf53c u0 dev.kuest.sizetest/.Panel t14738}
+am task resize 14738 0 0 720 450
+12-25 09:55:47.188 13295 13295 I SizeTest: B    task 14738  Panel 720 × 450  View 1500 × 960  Target 1000 × 640 – 1500 × 960 density=1.25
+  * Task{a0e5f09 #14737 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1600, 1000)
+    mCreatedByOrganizer=true
+    * Task{ab4e2c5 #14738 type=standard A=10207:dev.kuest.sizetest U=0 rootTaskId=14737 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      mBounds=Rect(0, 0 - 720, 450)
+      isSleeping=false
+      topResumedActivity=ActivityRecord{85cf53c u0 dev.kuest.sizetest/.Panel t14738}
+am task resize 14738 0 0 1600 1000
+12-25 09:55:47.856 13295 13295 I SizeTest: B    task 14738  Panel 1600 × 1000  View 1500 × 960  Target 1000 × 640 – 1500 × 960 density=1.25
+  * Task{a0e5f09 #14737 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1600, 1000)
+    mCreatedByOrganizer=true
+    * Task{ab4e2c5 #14738 type=standard A=10207:dev.kuest.sizetest U=0 rootTaskId=14737 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      mBounds=Rect(0, 0 - 1600, 1000)
+      isSleeping=false
+      topResumedActivity=ActivityRecord{85cf53c u0 dev.kuest.sizetest/.Panel t14738}

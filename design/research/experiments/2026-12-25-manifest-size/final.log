@@ -1,0 +1,15 @@
+
+  * Task{1c3d06c #14749 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1400, 900)
+    mCreatedByOrganizer=true
+    * Task{e6f7917 #14750 type=standard A=10208:dev.kuest.minsizetest U=0 rootTaskId=14749 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      isSleeping=false
+      topResumedActivity=ActivityRecord{6398996 u0 dev.kuest.minsizetest/.Panel$Large t14750}
+--
+
+  * Task{4657482 #14747 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 2000, 1200)
+    mCreatedByOrganizer=true
+    * Task{c5bdf01 #14748 type=standard A=10208:dev.kuest.minsizetest U=0 rootTaskId=14747 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      isSleeping=false
+      topResumedActivity=ActivityRecord{8258ce8 u0 dev.kuest.minsizetest/.Panel t14748}

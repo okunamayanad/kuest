@@ -1,0 +1,18 @@
+Display #0 (activities from top to bottom):
+  * Task{1c3d06c #14749 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1400, 900)
+    mCreatedByOrganizer=true
+    * Task{e6f7917 #14750 type=standard A=10208:dev.kuest.minsizetest U=0 rootTaskId=14749 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      isSleeping=false
+      topResumedActivity=ActivityRecord{6398996 u0 dev.kuest.minsizetest/.Panel$Large t14750}
+--
+
+  * Task{4657482 #14747 type=standard U=0 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+    mBounds=Rect(0, 0 - 1000, 675)
+    mCreatedByOrganizer=true
+    * Task{c5bdf01 #14748 type=standard A=10208:dev.kuest.minsizetest U=0 rootTaskId=14747 visible=true visibleRequested=true mode=multi-window translucent=false sz=1}
+      isSleeping=false
+      topResumedActivity=ActivityRecord{8258ce8 u0 dev.kuest.minsizetest/.Panel t14748}
+--------- beginning of main
+12-25 09:59:03.751 14766 14766 I KuestMinTest: A    min 480 × 500 dp    800 × 540 dp task=14748 density=1.25 bounds=Rect(0, 0 - 1000, 675)
+12-25 09:59:05.011 14766 14766 I KuestMinTest: B    min 1120 × 720 dp    1120 × 720 dp task=14750 density=1.25 bounds=Rect(0, 0 - 1400, 900)

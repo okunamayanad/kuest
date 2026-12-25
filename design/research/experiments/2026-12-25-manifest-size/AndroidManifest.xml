@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <application android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:label="Kuest Minimum Test" android:resizeableActivity="true">
+  <activity android:name=".Panel" android:screenOrientation="landscape" android:exported="true" android:documentLaunchMode="always" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density">
+   <layout android:defaultWidth="800dp" android:defaultHeight="540dp" android:minWidth="480dp" android:minHeight="500dp"/>
+  </activity>
+  <activity android:name=".Panel$Large" android:screenOrientation="landscape" android:exported="false" android:documentLaunchMode="always" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density">
+   <layout android:defaultWidth="800dp" android:defaultHeight="540dp" android:minWidth="1120dp" android:minHeight="720dp"/>
+  </activity>
+ </application>
+</manifest>
