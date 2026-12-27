@@ -61,6 +61,7 @@ class Slot:
     uuid: str
     size: tuple
     used: int
+    title: str = ""
     owner: str = ""
     name: str = ""
     node: int = 0
@@ -73,6 +74,7 @@ class Slot:
     retry: float = 0
     announced: float = 0
     repair_after: float = 0
+    transport_retained: bool = False
 
 
 class Session:
@@ -166,11 +168,11 @@ class Session:
         self.generations += 1
         s = Slot(number, self.generations, window["id"], dims, time.monotonic_ns())
         s.owner = s.uuid
+        s.title = window.get("title", "")[:256]
         self.slots[number] = s
         self.place(s)
         self.link.control("slot_open", slot=number, generation=s.generation,
-                          title=window.get("title", "")[:256],
-                          width=dims[0], height=dims[1])
+                          title=s.title, width=dims[0], height=dims[1])
         s.announced = time.monotonic()
 
     def release(self, s):
@@ -213,6 +215,7 @@ class Session:
             if s.ready:
                 self.stop_video(s)
             s.ready = True
+            s.transport_retained = False
             self.start_video(s)
         elif kind == "minimize" and s.number:
             self.drop(s, minimize=True, rapid_restore=True)
@@ -293,7 +296,8 @@ class Session:
                 self.generations += 1
                 dock.generation = self.generations
                 dock.announced = time.monotonic()
-                self.link.control("slot_open", slot=0, generation=dock.generation, title="KDE")
+                dock.title = "KDE"
+                self.link.control("slot_open", slot=0, generation=dock.generation, title=dock.title)
                 log.info("reconnected Plasma dock generation=%d", dock.generation)
             elif panels and time.monotonic() - dock.announced > 2:
                 self.desktop.reassign_panel(dock.owner, dock.name)
@@ -339,7 +343,7 @@ class Session:
                 log.warning("retrying capture slot=%d", s.number)
                 self.stop_video(s)
             self.start_video(s)
-            if not s.ready and s.number and now - s.announced > 12:
+            if not s.ready and not s.transport_retained and s.number and now - s.announced > 12:
                 # Horizon's cap is shared. A launch can be refused by the OS.
                 log.warning("no surface for slot=%d, returning window to KDE", s.number)
                 self.drop(s, minimize=True)
@@ -374,6 +378,37 @@ class Session:
                                   seq=self.focus_sequence)
                 log.debug("KWin requested Quest focus slot=%d seq=%d", active.number,
                           self.focus_sequence)
+
+    def transport_suspend(self):
+        """Pause video and release input without tearing down the leased outputs."""
+        self.outputs.release_buttons()
+        self.outputs.release_keys()
+        streams = []
+        for s in self.slots.values():
+            if s.capture is not None:
+                streams.append(s.capture)
+            s.capture = None
+            s.transport_retained = s.transport_retained or s.ready
+            s.ready = False
+        if streams:
+            # Each capture owns its worker. Stop concurrently so a dozen
+            # encoders cannot consume the client's entire handover deadline.
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=len(streams)) as pool:
+                list(pool.map(lambda stream: stream.stop(), streams))
+
+    def transport_resume(self, link):
+        """Keep IDs and output placement; the client supplies fresh surface readiness."""
+        self.link = link
+        self.focus_announced = None
+        now = time.monotonic()
+        for s in self.slots.values():
+            s.announced = now
+
+    def transport_manifest(self):
+        return [dict(slot=s.number, generation=s.generation, title=s.title,
+                     width=s.size[0], height=s.size[1])
+                for s in self.slots.values()]
 
     def close(self):
         self.running = False

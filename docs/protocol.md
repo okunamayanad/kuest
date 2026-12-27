@@ -1,8 +1,9 @@
 # Kuest v1
 
 The launcher owns an ADB reverse mapping on TCP 19001. The host listens on
-127.0.0.1. One connection carries control and video for all slots. Use only
-with a trusted PC and headset. The protocol has no application-level authentication.
+127.0.0.1. One connection carries control and video for all slots. This local USB path relies
+on trusted ADB access; the optional LAN transport uses pinned TLS and a pairing
+token as described below.
 
 ## Control
 
@@ -99,3 +100,41 @@ device is changed.
 This is not a LAN audio protocol as deployed today. Do not publish 19002,
 or send its token/PCM over a plaintext network. Wireless support needs the
 authenticated encrypted transport and its own negotiated audio endpoint.
+
+# USB ↔ Wi-Fi handover
+
+- Launcher binds the existing plaintext TCP 19001 only on loopback for ADB reverse.
+  Physical USB is verified before it enables optional LAN TLS. It restores only
+  its own reverse mapping when the same Quest is reconnected.
+- TCP 19003 listens on one source address chosen from the routing table
+  (`--lan-host auto`), or an explicitly supplied address (`--lan-host ADDRESS`).
+  This path uses TLS 1.2+ with a host-specific certificate. There is no plaintext
+  LAN fallback or discovery; an unavailable LAN listener leaves USB working.
+- First USB hello receives a host certificate SHA-256 pin, random 256-bit token
+  and endpoint. The host identity and token live in a private per-user state
+  directory; the headset keeps them in app-private, non-backed-up storage.
+  A LAN client checks the exact pin before sending its token; the host must
+  authenticate the token before handing a connection to the desktop session.
+  Untrusted LAN connections never start the desktop bridge or receive video.
+- `transport_switch:true` opts into resumable sessions. A welcome message has
+  `session` (random logical identity), `resumed`, `transport` (`usb` or `wifi`),
+  and `slots`, a snapshot of current slot IDs, generations, titles and sizes.
+  Only USB welcome includes `pairing`. Clients present the session identity
+  and, for Wi-Fi, the paired token in hello. USB has priority over Wi-Fi.
+- On a lost transport, the host stops video and releases input while retaining
+  its leased virtual outputs for 12 seconds. The Quest retains existing native
+  activities during this interval. On resume the authoritative slot manifest
+  reconciles missed close/open events and fresh ready messages restart AVC
+  streams; no old frames or writes cross connection epochs. A longer outage
+  restores the desktop and discards old app activities.
+- While on Wi-Fi, the headset probes the local reverse endpoint using a
+  `{"type":"probe","version":1}` record. Only USB responds with
+  `{"type":"probe_ack"}`; probes never enter the desktop session. When the
+  reverse mapping becomes available, the headset reconnects using USB.
+- The dock displays the current transport or reconnecting state.
+- This is video/control handover; a separate audio channel needs separate
+  authenticated encrypted negotiation before any LAN audio use. Initial
+  purely wireless setup and discovery are deferred. A future explicitly
+  selected Tailscale IP can be an endpoint without coupling the protocol to
+  Tailscale. Existing placement is retained during a brief handover; native
+  Horizon pose restore across app/session restarts is a separate feature.

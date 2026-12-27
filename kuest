@@ -27,9 +27,18 @@ if [[ -z ${ANDROID_SERIAL:-} ]]; then
   [[ ${#devices[@]} -gt 0 ]] || { echo 'No Quest 3 connected' >&2; exit 1; }
   export ANDROID_SERIAL="${devices[0]}"
 fi
+# The pairing secret is sent only over a physically connected USB device.
+physical_usb() {
+    adb devices -l 9>&- | awk -v serial="$ANDROID_SERIAL" '$1==serial && $2=="device" && /usb:/ {ok=1} END {exit !ok}'
+}
+lan_args=()
+if physical_usb; then
+    lan_args=(--lan-host auto)
+fi
 for arg in "$@"; do
     case "$arg" in
         --port*|--window*|--audio-port*) echo "Use host/kuest-host.py directly for custom transport" >&2; exit 2 ;;
+        --lan*) [[ ${#lan_args[@]} -gt 0 ]] || { echo "LAN pairing requires physical USB" >&2; exit 2; } ;;
     esac
 done
 port=19001
@@ -44,6 +53,10 @@ fi
 adb reverse --no-rebind "tcp:$port" "tcp:$port" 9>&-
 cleanup() {
   trap - EXIT INT TERM
+  if [[ -n ${watcher:-} ]]; then
+    kill -TERM "$watcher" 2>/dev/null || true
+    wait "$watcher" || true
+  fi
   if [[ -n ${pid:-} ]]; then
     kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" || true
@@ -63,7 +76,28 @@ if ! adb reverse --list 9>&- | grep -q " tcp:$audio_port " &&
 else
   echo "USB audio unavailable; continuing with video only." >&2
 fi
-python3 "$PWD/host/kuest-host.py" --port "$port" "${audio_args[@]}" "$@" 9>&- &
+# ADB reverse mappings disappear when the physical cable is removed. Restore
+# the same local endpoint on replug; never steal another process's mapping.
+watch_reverse() {
+  trap - EXIT INT TERM
+  while :; do
+    sleep 1
+    if physical_usb; then
+      if ! adb reverse --list 9>&- 2>/dev/null | grep -q " tcp:$port tcp:$port$"; then
+        adb reverse --no-rebind "tcp:$port" "tcp:$port" 9>&- >/dev/null 2>&1 || true
+      fi
+      if (( audio_forwarded )) &&
+          ! adb reverse --list 9>&- 2>/dev/null | grep -q " tcp:$audio_port tcp:$audio_port$"; then
+        adb reverse --no-rebind "tcp:$audio_port" "tcp:$audio_port" 9>&- >/dev/null 2>&1 || true
+      fi
+    fi
+  done
+}
+if [[ ${#lan_args[@]} -gt 0 ]]; then
+    watch_reverse 9>&- &
+    watcher=$!
+fi
+python3 "$PWD/host/kuest-host.py" --port "$port" "${lan_args[@]}" "${audio_args[@]}" "$@" 9>&- &
 pid=$!
 echo "$pid" > "$state/pid"
 sleep .25

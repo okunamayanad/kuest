@@ -83,6 +83,20 @@ KDE owns the controls and the minimize and restore behavior.
   authenticated USB audio channel; wireless integration is a separate task.
   ([research](research/2026-12-28-usb-audio.md))
 
+### Connection (decided 2026-12-28)
+- USB is preferred. Pair PC and Quest automatically over the existing physical
+  USB / ADB reverse session; use the resulting paired identity for encrypted
+  authenticated Wi-Fi without repeated pairing.
+- Preserve the logical session and existing native panels through a bounded
+  transport handover; restore USB automatically when the cable returns.
+- Dock shows the active connection type.
+- First-time wireless-only pairing and discovery are lower priority; an
+  explicit address must be possible so a later Tailscale endpoint can use the
+  same transport without requiring a Tailscale app dependency.
+- See [transport protocol](../docs/protocol.md#usb--wi-fi-handover) for
+  implementation details. Actual cable-unplug/replug behavior requires Quest
+  validation; this design does not imply that persistent 3D placement APIs exist.
+
 ### Agent workflow (top priority)
 **Rule: agents and reviewers must be able to *see* the change working, in real use. Normal tests are not enough.**
 

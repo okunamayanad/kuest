@@ -21,6 +21,8 @@ import android.view.SurfaceHolder;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.graphics.drawable.GradientDrawable;
 import java.nio.ByteBuffer;
 
 /** A native Quest window that renders one host slot. MainActivity uses the same view for slot 0. */
@@ -40,6 +42,7 @@ public class StreamActivity
     private DockView dockView;
     private final LongSparseArray<float[]> pendingMasks = new LongSparseArray<>();
     private FrameLayout root;
+    private TextView transportBadge;
     private MediaCodec decoder;
     private Surface surface;
     private int decoderWidth, decoderHeight;
@@ -100,6 +103,27 @@ public class StreamActivity
         }
         int gravity = dock ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
         root.addView(video, new FrameLayout.LayoutParams(-1, -1, gravity));
+        if (dock) {
+            // Keep the indicator adjacent to the visible dock, not at the top of
+            // its large transparent popup canvas.
+            transportBadge = new TextView(this);
+            transportBadge.setTextSize(12);
+            transportBadge.setTextColor(Color.WHITE);
+            transportBadge.setPadding(dp(8), dp(4), dp(8), dp(4));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xcc202020);
+            bg.setCornerRadius(dp(6));
+            transportBadge.setBackground(bg);
+            transportBadge.setText("...");
+            transportBadge.setContentDescription("Kuest reconnecting");
+            transportBadge.setClickable(false);
+            transportBadge.setFocusable(false);
+            FrameLayout.LayoutParams badge = new FrameLayout.LayoutParams(-2, -2,
+                Gravity.BOTTOM | Gravity.RIGHT);
+            badge.rightMargin = dp(10);
+            badge.bottomMargin = dp(10);
+            root.addView(transportBadge, badge);
+        }
         video.setOnTouchListener((v, e) -> handleTouch(e));
         video.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -109,6 +133,9 @@ public class StreamActivity
             }
         });
         setContentView(root);
+    }
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
     @Override
     protected void onStart() {
@@ -487,16 +514,14 @@ public class StreamActivity
     @Override
     public void onConnectionState(boolean connected, String message) {
         Log.i(TAG, message + " slot=" + streamId);
-        // Activities for old slots are discarded on a broken connection. The
-        // host's fresh slot_open messages will recreate them with new generations.
-        if (connected) {
-            sentReady = false;
-            releaseDecoder();
-        }
-        if (!connected && !dock && !hostClosed) {
-            hostClosed = true;
-            HostConnection.get().unregister(streamId, this);
-            finishAndRemoveTask();
+        // Keep native activities (and their Horizon positions) through brief
+        // USB/Wi-Fi interruptions. The host's manifest reconciles stale slots.
+        sentReady = false;
+        releaseDecoder();
+        pressedButton = 0;
+        if (dock && transportBadge != null) {
+            transportBadge.setText(connected ? message : "...");
+            transportBadge.setContentDescription(connected ? "Kuest " + message : "Kuest reconnecting");
         }
     }
 }

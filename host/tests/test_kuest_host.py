@@ -293,6 +293,27 @@ class SessionTests(SessionFixture):
         app.capture.start.assert_called_once_with()
         self.assertEqual(app.rect, (14000, 0, 1000, 700))
 
+    def test_transport_retains_existing_inactive_panel_until_ready(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        stream = app.capture
+        old = app.generation
+        self.session.transport_suspend()
+        stream.stop.assert_called_once_with()
+        self.assertFalse(app.ready)
+        self.assertTrue(app.transport_retained)
+        self.assertEqual(self.session.transport_manifest()[1]["generation"], old)
+        self.outputs.remove.assert_not_called()
+        self.session.transport_resume(self.link)
+        self.clock.monotonic.return_value += 30
+        self.tick()
+        self.assertIs(self.session.by_id("editor"), app)
+        self.desktop.minimize.assert_not_called()
+        self.send(app, "ready")
+        self.assertTrue(app.ready)
+        self.assertFalse(app.transport_retained)
+        self.assertEqual(app.generation, old)
+
     def test_ready_restarts_capture_and_only_current_stream_can_publish_kst1(self):
         app = self.open_window("editor")
         self.capture.assert_not_called()
