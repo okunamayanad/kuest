@@ -112,7 +112,7 @@ class Outputs:
                 if math.isfinite(value) and value:
                     self.send(f"axis {axis} {max(-1200, min(1200, value * -15))}")
 
-    def key(self, msg):
+    def key(self, msg, dock_rect=None):
         code, down = msg.get("code"), msg.get("down")
         # Only standard keyboard keys, never power/sleep/media buttons.
         if type(code) is not int or type(down) is not bool or not (
@@ -120,6 +120,15 @@ class Outputs:
                 code in (119, 125, 126, 127)):
             return
         if down != (code in self.keys):
+            # KRunner chooses the active output from the KWin pointer. A
+            # Quest-originated Alt+Space should open on the isolated dock
+            # instead of the focused app's virtual display. Only this exact
+            # shortcut is steered; native PC shortcuts are not intercepted.
+            if (down and code == 57 and dock_rect and self.keys.intersection((56, 100))
+                    and not self.keys.intersection((29, 42, 54, 97, 125, 126))):
+                x, y, w, h = dock_rect
+                if w > 0 and h > 0:
+                    self.send(f"absolute {x + w // 2} {y + h // 2}")
             self.send(f"key {code} {int(down)}")
             (self.keys.add if down else self.keys.discard)(code)
 

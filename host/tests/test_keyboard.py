@@ -23,3 +23,18 @@ class KeyboardTests(unittest.TestCase):
         self.assertEqual([call.args[0] for call in outputs.send.call_args_list],
                          ["key 56 1", "key 15 1", "key 15 0", "key 56 0"])
         self.assertFalse(outputs.keys)
+
+    def test_quest_alt_space_routes_krunner_to_dock_before_key(self):
+        outputs = Outputs.__new__(Outputs)
+        outputs.keys = set()
+        outputs.send = Mock()
+        rect = (2432, 0, 1920, 800)
+        outputs.key(dict(code=56, down=True), rect)
+        outputs.key(dict(code=57, down=True), rect)
+        outputs.key(dict(code=57, down=False), rect)
+        outputs.key(dict(code=56, down=False), rect)
+        self.assertEqual([call.args[0] for call in outputs.send.call_args_list],
+                         ["key 56 1", "absolute 3392 400", "key 57 1", "key 57 0", "key 56 0"])
+        outputs.send.reset_mock()
+        outputs.key(dict(code=57, down=True), rect)
+        self.assertEqual(outputs.send.call_args.args[0], "key 57 1")

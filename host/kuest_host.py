@@ -244,7 +244,8 @@ class Session:
             # session key state when focus changes during a shortcut.
             if (msg.get("down") is False or self.focused == s.uuid
                     or self.dock_popup_active):
-                self.outputs.key(msg)
+                dock = self.slots.get(0)
+                self.outputs.key(msg, dock.rect if dock and dock.ready and dock.full_dock else None)
         elif kind == "keys_release":
             self.outputs.release_keys()
         elif kind == "input" and s.rect:
