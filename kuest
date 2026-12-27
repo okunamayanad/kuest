@@ -18,10 +18,12 @@ case ${1:-} in
   on) shift ;;
   *) echo "Usage: ./kuest on [--pid PID ...] | ./kuest off"; exit 2 ;;
 esac
+# The launcher alone owns this flock. ADB can spawn a persistent daemon,
+# so every adb invocation and host/build closes FD 9.
 exec 9>"$state/lock"
 flock -n 9 || { echo "Kuest is already running" >&2; exit 1; }
 if [[ -z ${ANDROID_SERIAL:-} ]]; then
-  mapfile -t devices < <(adb devices -l | awk '$2=="device" && /model:Quest_3( |$)/ {print $1}')
+  mapfile -t devices < <(adb devices -l 9>&- | awk '$2=="device" && /model:Quest_3( |$)/ {print $1}')
   [[ ${#devices[@]} -gt 0 ]] || { echo 'No Quest 3 connected' >&2; exit 1; }
   export ANDROID_SERIAL="${devices[0]}"
 fi
@@ -31,19 +33,19 @@ for arg in "$@"; do
     esac
 done
 port=19001
-[[ -x host/kuest-capture && -x host/kuest-input ]] || host/build.sh
-if adb reverse --list | grep -q " tcp:$port "; then
+[[ -x host/kuest-capture && -x host/kuest-input ]] || host/build.sh 9>&-
+if adb reverse --list 9>&- | grep -q " tcp:$port "; then
   echo "Quest port $port already forwarded. Leaving the existing session untouched." >&2
   exit 1
 fi
-adb reverse --no-rebind "tcp:$port" "tcp:$port"
+adb reverse --no-rebind "tcp:$port" "tcp:$port" 9>&-
 cleanup() {
   trap - EXIT INT TERM
   if [[ -n ${pid:-} ]]; then
     kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" || true
   fi
-  adb reverse --remove "tcp:$port" >/dev/null 2>&1 || true
+  adb reverse --remove "tcp:$port" 9>&- >/dev/null 2>&1 || true
   rm -f "$state/pid"
 }
 trap cleanup EXIT
@@ -53,7 +55,7 @@ pid=$!
 echo "$pid" > "$state/pid"
 sleep .25
 kill -0 "$pid"
-adb shell am start -n dev.kuest/.MainActivity --es host 127.0.0.1 --ei port "$port"
+adb shell am start -n dev.kuest/.MainActivity --es host 127.0.0.1 --ei port "$port" 9>&-
 status=0
 wait "$pid" || status=$?
 pid=
