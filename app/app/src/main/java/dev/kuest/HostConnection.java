@@ -44,6 +44,7 @@ public final class HostConnection {
     private final long[] lastQueueLog = new long[HostProtocol.MAX_STREAM_ID + 1];
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Object writeLock = new Object();
+    private final AudioBridge audio = new AudioBridge();
     private final ExecutorService writer =
         Executors.newSingleThreadExecutor(r -> new Thread(r, "kuest-host-writer"));
     private volatile boolean wanted, connected, hostOff;
@@ -153,6 +154,12 @@ public final class HostConnection {
         }
         sendJson(o.toString());
     }
+    public void setMicrophoneAllowed(boolean allowed) {
+        audio.setMicrophoneAllowed(allowed);
+    }
+    public void microphonePermissionChanged() {
+        audio.permissionChanged();
+    }
     public void dockClosed(int generation) {
         sendSlotJson("off", 0, generation);
         hostOff = true;
@@ -190,13 +197,14 @@ public final class HostConnection {
                 connected = true;
                 backoff = 400;
                 writeDirect(candidate.getOutputStream(),
-                    "{\"type\":\"hello\",\"version\":1,\"dock_regions\":true,\"focus_sync\":true}");
+                    "{\"type\":\"hello\",\"version\":1,\"dock_regions\":true,\"focus_sync\":true,\"audio_v1\":true}");
                 state(true, "Connected");
                 readLoop(candidate);
             } catch (Exception e) {
                 if (wanted && !hostOff)
                     Log.w(TAG, "host connection", e);
             } finally {
+                audio.stop();
                 connected = false;
                 desired.clear();
                 closeSocket();
@@ -243,7 +251,11 @@ public final class HostConnection {
     }
     private void handleControl(JSONObject o) {
         String type = o.optString("type");
-        if ("slot_open".equals(type)) {
+        if ("welcome".equals(type)) {
+            Socket active = socket;
+            if (active != null && active.getInetAddress().isLoopbackAddress())
+                audio.start(context, o.optInt("audio_port", 0), o.optString("audio_token", ""));
+        } else if ("slot_open".equals(type)) {
             int slot = o.optInt("slot", -1), gen = o.optInt("generation", 0);
             if (valid(slot)) {
                 Open open = new Open(gen, o.optString("title", ""),
@@ -286,6 +298,7 @@ public final class HostConnection {
         } else if ("off".equals(type)) {
             hostOff = true;
             wanted = false;
+            audio.stop();
             desired.clear();
             closeSocket();
             for (Listener l : listeners.values()) main.post(l::onHostOff);

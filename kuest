@@ -29,10 +29,13 @@ if [[ -z ${ANDROID_SERIAL:-} ]]; then
 fi
 for arg in "$@"; do
     case "$arg" in
-        --port*|--window*) echo "Use host/kuest-host.py directly for custom transport" >&2; exit 2 ;;
+        --port*|--window*|--audio-port*) echo "Use host/kuest-host.py directly for custom transport" >&2; exit 2 ;;
     esac
 done
 port=19001
+audio_port=19002
+audio_forwarded=0
+audio_args=()
 [[ -x host/kuest-capture && -x host/kuest-input ]] || host/build.sh 9>&-
 if adb reverse --list 9>&- | grep -q " tcp:$port "; then
   echo "Quest port $port already forwarded. Leaving the existing session untouched." >&2
@@ -45,17 +48,29 @@ cleanup() {
     kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" || true
   fi
+  if (( audio_forwarded )); then
+    adb reverse --remove "tcp:$audio_port" 9>&- >/dev/null 2>&1 || true
+  fi
   adb reverse --remove "tcp:$port" 9>&- >/dev/null 2>&1 || true
   rm -f "$state/pid"
 }
 trap cleanup EXIT
 trap 'exit 0' INT TERM
-python3 "$PWD/host/kuest-host.py" --port "$port" "$@" 9>&- &
+if ! adb reverse --list 9>&- | grep -q " tcp:$audio_port " &&
+    adb reverse --no-rebind "tcp:$audio_port" "tcp:$audio_port" 9>&-; then
+  audio_forwarded=1
+  audio_args=(--audio-port "$audio_port")
+else
+  echo "USB audio unavailable; continuing with video only." >&2
+fi
+python3 "$PWD/host/kuest-host.py" --port "$port" "${audio_args[@]}" "$@" 9>&- &
 pid=$!
 echo "$pid" > "$state/pid"
 sleep .25
 kill -0 "$pid"
-adb shell am start -n dev.kuest/.MainActivity --es host 127.0.0.1 --ei port "$port" 9>&-
+# Tests performed without the user must not request or grant microphone access.
+adb shell am start -n dev.kuest/.MainActivity --es host 127.0.0.1 --ei port "$port" \
+  --ez kuest_skip_mic_permission "$([[ ${KUEST_SKIP_MIC_PERMISSION:-0} == 1 ]] && echo true || echo false)" 9>&-
 status=0
 wait "$pid" || status=$?
 pid=

@@ -47,6 +47,19 @@ Bu komut ön planda çalışır. Kapatmak için Ctrl+C veya ayrı bir terminalde
 - Kapanışta özgün ekran ve pencere konumları geri yüklenir. Oturuma ait
   sanal ekranlar ve ADB yönlendirmesi kaldırılır.
 
+## Ses (USB)
+
+Kuest bağlandığında PipeWire/PulseAudio'da **Kuest Headset** çıkışı görünür.
+Quest'in mikrofon izni verildiğinde ayrıca **Kuest Microphone** girişi oluşur.
+İstediğin aygıtı KDE/uygulama ses ayarlarından seç; Kuest varsayılan aygıtları
+değiştirmez. Bağlantı kesilince iki aygıt da kaldırılır. Mikrofon izni
+vermezsen PC sesini dinlemeye devam edebilirsin. `pactl` ve PipeWire'ın
+PulseAudio uyumluluk servisi gerekir. Bu ilk sürümde ses USB'ye özgüdür.
+
+Kullanıcı yokken headset testi için `KUEST_SKIP_MIC_PERMISSION=1 ./kuest on`
+mikrofon izni istemez ve önceden izin verilse dahi mikrofonu açmaz.
+Normal kullanımda bu değişkeni kullanma.
+
 ## Kontrol
 
 ```sh

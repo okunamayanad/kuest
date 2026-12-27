@@ -1,10 +1,10 @@
 ---
 type: design
-updated: 2026-12-22
+updated: 2026-12-28
 ---
 # kuest design
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-28
 
 ## What kuest is
 Each Linux app window shows up as **its own native Meta Quest 3 window**.
@@ -71,6 +71,17 @@ KDE owns the controls and the minimize and restore behavior.
 ### Input
 - Input from the Quest goes into KWin, through **EIS** or **fake-input**.
 - The Quest's **3D cursor for Bluetooth mice** is a key feature. Meta handles the cursor, and we forward mouse events into the window.
+
+### Audio
+- **Quest headset output and microphone are separate selectable PC audio
+  devices.** PC audio routes to the virtual Kuest output; Quest microphone
+  reaches the PC virtual Kuest input. The OS owns default-device selection
+  and fallback; Kuest does not assign or change defaults.
+- Microphone capture requires the normal Android permission. Denying it
+  does not prevent PC audio playback. Audio endpoints are session-scoped
+  and removed at disconnect. The initial implementation uses an independent
+  authenticated USB audio channel; wireless integration is a separate task.
+  ([research](research/2026-12-28-usb-audio.md))
 
 ### Agent workflow (top priority)
 **Rule: agents and reviewers must be able to *see* the change working, in real use. Normal tests are not enough.**

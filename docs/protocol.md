@@ -64,3 +64,38 @@ includes ack=seq only when it corresponds to a recent host request; otherwise
 the host activates the corresponding KWin window. No hover is treated as a
 focus event. Slot 0 is never raised by this path. Native Horizon spatial
 raise/focus must be tested, since Android does not guarantee it.
+
+## Optional USB audio v1
+
+When the Quest hello includes `"audio_v1":true`, a USB session may include
+`audio_port` and `audio_token` in its welcome. The token is 32 random bytes
+represented as 64 hexadecimal characters, scoped to the control session. It
+must not be sent or logged on an unauthenticated network. Old clients ignore
+these fields and get video/control only.
+
+The launcher maps TCP 19002 using ADB reverse. The audio server binds
+127.0.0.1 only. An independent audio socket connects to that port through
+USB only, so audio cannot block the control/video writer. It begins with:
+
+1. Four ASCII bytes `KUA1`.
+2. The raw 32-byte token (not its ASCII hex representation).
+3. A one-byte microphone capability: 0 (not granted/unavailable), 1 (granted).
+
+Only a matching token and valid capability can create the session-scoped
+PipeWire endpoints. The host responds with `0x06` followed by a one-byte
+actual microphone capability. If the source cannot be created, it returns
+0 and the speaker remains available. A bad handshake is closed without
+creating audio endpoints.
+
+The remainder of the socket contains raw signed 16-bit little-endian PCM at
+48 kHz, stereo host→Quest and mono Quest→host (only if enabled in the ack).
+Both sides use 20 ms frames (3840 and 1920 bytes, respectively); TCP record
+boundaries are not frame boundaries. A full microphone FIFO drops frames
+rather than queuing unbounded audio when no PC client uses the source. Audio
+failure is independent of video and can reconnect with the current token.
+Audio devices and token disappear on session teardown. No default audio
+device is changed.
+
+This is not a LAN audio protocol as deployed today. Do not publish 19002,
+or send its token/PCM over a plaintext network. Wireless support needs the
+authenticated encrypted transport and its own negotiated audio endpoint.

@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 
+from audio import AudioServer
 from cleanup import OutputCleanup
 from kuest_host import Session
 from media import Capture
@@ -82,7 +83,12 @@ def serve(sock, args, stopping):
             return
         if hello.get("type") != "hello" or hello.get("version") != 1:
             return
-        link.control("welcome", version=1)
+        audio = None
+        if hello.get("audio_v1") is True:
+            audio = AudioServer.start(args.audio_port)
+            if audio is not None:
+                stack.callback(audio.close)
+        link.control("welcome", version=1, **(audio.offer() if audio else {}))
         cleanup = OutputCleanup()
         desktop = Desktop()
         stack.callback(cleanup.finish)
@@ -95,6 +101,8 @@ def serve(sock, args, stopping):
                           dock_regions=hello.get("dock_regions") is True,
                           focus_sync=hello.get("focus_sync") is True)
         stack.callback(session.close)
+        if audio:
+            stack.callback(audio.close)  # stop audio before desktop restoration
         stack.callback(link.control, "off")
         log.info("Quest connected, entering headset mode")
         next_scan = next_ping = 0
@@ -132,6 +140,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--window", help="legacy single-window capture for older APKs")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--audio-port", type=int,
+                        help="separate loopback USB audio port, mapped by launcher")
     parser.add_argument("--bitrate", type=int, default=6000, help="kbit/s per window")
     parser.add_argument("--pid", type=int, action="append", help="limit a live test to these app PIDs")
     parser.add_argument("--limit", type=int, default=11, choices=range(1, 12))
