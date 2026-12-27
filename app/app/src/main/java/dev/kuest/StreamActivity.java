@@ -43,15 +43,17 @@ public class StreamActivity
     private MediaCodec decoder;
     private Surface surface;
     private int decoderWidth, decoderHeight;
+    private final AvcQueue avc = new AvcQueue();
     private long statsStart, statsMaxProcess;
-    private int statsInput, statsOutput, statsResets;
+    private int statsInput, statsOutput, statsResets, statsRetries;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable drain = new Runnable() {
         @Override
         public void run() {
             if (decoder != null) {
-                drainDecoder();
-                main.postDelayed(this, 8);
+                pumpDecoder();
+                if (decoder != null)
+                    main.postDelayed(this, 8);
             }
         }
     };
@@ -212,30 +214,56 @@ public class StreamActivity
                 surfaceView.setVideoSize(width, height);
             releaseDecoder();
         }
+        long nowMs = android.os.SystemClock.elapsedRealtime();
+        AvcQueue.Offer offer = avc.offer(new AvcQueue.Frame(ptsUs, data, regions, nowMs), nowMs);
+        if (offer == AvcQueue.Offer.WAIT_FOR_IDR)
+            return;
+        if (offer == AvcQueue.Offer.RESYNC) {
+            Log.w(TAG, "AVC backlog exceeded slot=" + streamId + "; requesting fresh IDR");
+            resetStream();
+            return;
+        }
         if (decoder == null)
             configureDecoderIfPossible();
-        if (decoder == null)
-            return;
+        if (decoder != null)
+            pumpDecoder();
+    }
+
+    private void pumpDecoder() {
         boolean stats = Log.isLoggable(TAG, Log.DEBUG);
         long started = stats ? android.os.SystemClock.elapsedRealtimeNanos() : 0;
         try {
-            int input = decoder.dequeueInputBuffer(3000);
-            if (input >= 0) {
+            if (avc.expired(android.os.SystemClock.elapsedRealtime())) {
+                Log.w(TAG, "AVC backlog expired slot=" + streamId + "; requesting fresh IDR");
+                resetStream();
+                return;
+            }
+            // Releasing queued outputs first can immediately make a decoder
+            // input buffer available. Do not block the shared UI thread or
+            // throw away the reference chain just because one poll is busy.
+            drainDecoder();
+            for (int n = 0; n < 4 && decoder != null && avc.peek() != null; n++) {
+                AvcQueue.Frame frame = avc.peek();
+                int input = decoder.dequeueInputBuffer(0);
+                if (input < 0) {
+                    if (stats)
+                        statsRetries++;
+                    break;
+                }
                 ByteBuffer b = decoder.getInputBuffer(input);
-                if (b == null || data.length > b.capacity())
+                if (b == null || frame.data.length > b.capacity())
                     throw new IllegalStateException("AVC access unit too large");
                 b.clear();
-                b.put(data);
-                decoder.queueInputBuffer(input, 0, data.length, ptsUs, 0);
+                b.put(frame.data);
+                decoder.queueInputBuffer(input, 0, frame.data.length, frame.ptsUs, 0);
+                avc.remove();
                 if (stats)
                     statsInput++;
                 if (dock) {
                     if (pendingMasks.size() >= 64)
                         pendingMasks.removeAt(0);
-                    pendingMasks.put(ptsUs, regions);
+                    pendingMasks.put(frame.ptsUs, frame.regions);
                 }
-            } else {
-                throw new IllegalStateException("AVC input queue full");
             }
             drainDecoder();
         } catch (IllegalStateException e) {
@@ -253,9 +281,9 @@ public class StreamActivity
                     Log.d(TAG, "video stats slot=" + streamId + " gen=" + generation
                         + " input_fps=" + (statsInput / seconds) + " output_fps="
                         + (statsOutput / seconds) + " max_process_ms=" + statsMaxProcess/1_000_000.0
-                        + " resets=" + statsResets);
+                        + " retries=" + statsRetries + " resets=" + statsResets);
                     statsStart = now;
-                    statsInput = statsOutput = statsResets = 0;
+                    statsInput = statsOutput = statsResets = statsRetries = 0;
                     statsMaxProcess = 0;
                 }
             }
@@ -274,7 +302,7 @@ public class StreamActivity
             main.post(drain);
         } catch (Exception e) {
             Log.e(TAG, "decoder configure slot=" + streamId, e);
-            releaseDecoder();
+            resetStream();
         }
     }
     private void drainDecoder() {
@@ -312,6 +340,7 @@ public class StreamActivity
         main.postDelayed(this::maybeReady, 250);
     }
     private void releaseDecoder() {
+        avc.reset();
         pendingMasks.clear();
         if (dockView != null)
             dockView.setRegions(null);
