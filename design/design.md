@@ -72,6 +72,25 @@ KDE owns the controls and the minimize and restore behavior.
 - Input from the Quest goes into KWin, through **EIS** or **fake-input**.
 - The Quest's **3D cursor for Bluetooth mice** is a key feature. Meta handles the cursor, and we forward mouse events into the window.
 
+### Focus and native shortcuts (decided 2026-12-28)
+- Synchronize actual KDE and Horizon native window focus, not hover. A
+  native focus event and the existing PC application selection refer to the
+  same window slot; selecting a stacked panel from KDE should foreground
+  the native task when supported. Do not launch a duplicate task.
+- Use KDE's real KRunner (top) and native Alt+Tab UI (center), within the
+  existing dock panel. Do not implement their own UI. Quest-origin Alt+Space
+  can target the dock output; detecting the native TabBox region remains
+  unresolved. See [overnight validation](research/2026-12-28-overnight-validation.md).
+
+### Native panel placement (decided 2026-12-28)
+- Prefer a configurable opening position slightly above and behind the dock
+  and window-proportional initial native size, where Horizon permits it.
+  Keep existing native tasks and positions through transport switches.
+- Horizon OS still owns the 3D window arrangement. Real launch-bounds test
+  was ignored; no supported independent-task relative 3D positioning
+  API confirmed. Do not simulate another room or compositor.
+  See [layout research](research/2026-12-28-native-panel-layout.md).
+
 ### Audio
 - **Quest headset output and microphone are separate selectable PC audio
   devices.** PC audio routes to the virtual Kuest output; Quest microphone
