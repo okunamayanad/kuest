@@ -47,6 +47,7 @@ public class StreamActivity
     private Surface surface;
     private int decoderWidth, decoderHeight;
     private final AvcQueue avc = new AvcQueue();
+    private long decoderStartedAt;
     private long statsStart, statsMaxProcess;
     private int statsInput, statsOutput, statsResets, statsRetries;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -242,7 +243,7 @@ public class StreamActivity
             releaseDecoder();
         }
         long nowMs = android.os.SystemClock.elapsedRealtime();
-        AvcQueue.Offer offer = avc.offer(new AvcQueue.Frame(ptsUs, data, regions, nowMs), nowMs);
+        AvcQueue.Offer offer = avc.offer(new AvcQueue.Frame(ptsUs, data, regions, nowMs));
         if (offer == AvcQueue.Offer.WAIT_FOR_IDR)
             return;
         if (offer == AvcQueue.Offer.RESYNC) {
@@ -260,11 +261,6 @@ public class StreamActivity
         boolean stats = Log.isLoggable(TAG, Log.DEBUG);
         long started = stats ? android.os.SystemClock.elapsedRealtimeNanos() : 0;
         try {
-            if (avc.expired(android.os.SystemClock.elapsedRealtime())) {
-                Log.w(TAG, "AVC backlog expired slot=" + streamId + "; requesting fresh IDR");
-                resetStream();
-                return;
-            }
             // Releasing queued outputs first can immediately make a decoder
             // input buffer available. Do not block the shared UI thread or
             // throw away the reference chain just because one poll is busy.
@@ -293,6 +289,15 @@ public class StreamActivity
                 }
             }
             drainDecoder();
+            long nowMs = android.os.SystemClock.elapsedRealtime();
+            // Codec creation may block the Activity thread for longer than
+            // the steady-state frame budget. Never discard the first IDR
+            // merely because configuration was slow; submit when possible.
+            if (decoder != null && avc.expired(nowMs)
+                    && (firstFrame || nowMs - decoderStartedAt >= 500)) {
+                Log.w(TAG, "AVC backlog expired slot=" + streamId + "; requesting fresh IDR");
+                resetStream();
+            }
         } catch (IllegalStateException e) {
             Log.w(TAG, "decoder slot=" + streamId, e);
             resetStream();
@@ -325,6 +330,7 @@ public class StreamActivity
             f.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 2 * 1024 * 1024);
             decoder.configure(f, surface, null, 0);
             decoder.start();
+            decoderStartedAt = android.os.SystemClock.elapsedRealtime();
             main.removeCallbacks(drain);
             main.post(drain);
         } catch (Exception e) {

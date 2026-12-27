@@ -26,11 +26,10 @@ final class AvcQueue {
     private int bytes;
     private boolean needsIdr = true;
 
-    Offer offer(Frame frame, long now) {
+    Offer offer(Frame frame) {
         if (needsIdr && !containsIdr(frame.data))
             return Offer.WAIT_FOR_IDR;
-        if (frames.size() >= MAX_FRAMES || frame.data.length > MAX_BYTES - bytes
-                || expired(now))
+        if (frames.size() >= MAX_FRAMES || frame.data.length > MAX_BYTES - bytes)
             return Offer.RESYNC;
         needsIdr = false;
         frames.addLast(frame);
