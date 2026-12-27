@@ -38,6 +38,7 @@ public final class HostConnection {
     // The Activity for a slot can start after the host has already reassigned it.
     private final Map<Integer, Open> desired = new ConcurrentHashMap<>();
     private final Semaphore frameBudget = new Semaphore(24);
+    private final long[] lastQueueLog = new long[HostProtocol.MAX_STREAM_ID + 1];
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Object writeLock = new Object();
     private final ExecutorService writer =
@@ -305,11 +306,22 @@ public final class HostConnection {
             return;
         // Backpressure the reader instead of queuing unlimited encoded frames.
         // Dropping a random AVC reference picture would corrupt later frames.
+        final boolean stats = Log.isLoggable(TAG, Log.DEBUG);
+        final long queuedAt = stats ? android.os.SystemClock.elapsedRealtime() : 0;
         frameBudget.acquireUninterruptibly();
         main.post(() -> {
             try {
-                if (epoch == connectionEpoch && listeners.get(slot) == l)
+                if (epoch == connectionEpoch && listeners.get(slot) == l) {
+                    if (stats) {
+                        long now = android.os.SystemClock.elapsedRealtime();
+                        long delay = now - queuedAt;
+                        if (delay >= 40 && now - lastQueueLog[slot] > 2000) {
+                            lastQueueLog[slot] = now;
+                            Log.d(TAG, "frame queue slot=" + slot + " wait_ms=" + delay);
+                        }
+                    }
                     l.onFrame(slot, generation, width, height, pts, frame, regions);
+                }
             } finally {
                 frameBudget.release();
             }

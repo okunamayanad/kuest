@@ -42,6 +42,8 @@ public class StreamActivity
     private MediaCodec decoder;
     private Surface surface;
     private int decoderWidth, decoderHeight;
+    private long statsStart, statsMaxProcess;
+    private int statsInput, statsOutput, statsResets;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable drain = new Runnable() {
         @Override
@@ -189,6 +191,8 @@ public class StreamActivity
             configureDecoderIfPossible();
         if (decoder == null)
             return;
+        boolean stats = Log.isLoggable(TAG, Log.DEBUG);
+        long started = stats ? android.os.SystemClock.elapsedRealtimeNanos() : 0;
         try {
             int input = decoder.dequeueInputBuffer(3000);
             if (input >= 0) {
@@ -198,6 +202,8 @@ public class StreamActivity
                 b.clear();
                 b.put(data);
                 decoder.queueInputBuffer(input, 0, data.length, ptsUs, 0);
+                if (stats)
+                    statsInput++;
                 if (dock) {
                     if (pendingMasks.size() >= 64)
                         pendingMasks.removeAt(0);
@@ -210,6 +216,24 @@ public class StreamActivity
         } catch (IllegalStateException e) {
             Log.w(TAG, "decoder slot=" + streamId, e);
             resetStream();
+        } finally {
+            if (stats) {
+                long now = android.os.SystemClock.elapsedRealtimeNanos();
+                if (statsStart == 0)
+                    statsStart = started;
+                statsMaxProcess = Math.max(statsMaxProcess, now - started);
+                long elapsed = now - statsStart;
+                if (elapsed >= 5_000_000_000L) {
+                    double seconds = elapsed / 1_000_000_000.0;
+                    Log.d(TAG, "video stats slot=" + streamId + " gen=" + generation
+                        + " input_fps=" + (statsInput / seconds) + " output_fps="
+                        + (statsOutput / seconds) + " max_process_ms=" + statsMaxProcess/1_000_000.0
+                        + " resets=" + statsResets);
+                    statsStart = now;
+                    statsInput = statsOutput = statsResets = 0;
+                    statsMaxProcess = 0;
+                }
+            }
         }
     }
     private void configureDecoderIfPossible() {
@@ -242,6 +266,8 @@ public class StreamActivity
                     pendingMasks.remove(info.presentationTimeUs);
                 }
                 decoder.releaseOutputBuffer(out, true);
+                if (Log.isLoggable(TAG, Log.DEBUG))
+                    statsOutput++;
                 if (!firstFrame) {
                     firstFrame = true;
                     Log.i(TAG,
@@ -254,6 +280,8 @@ public class StreamActivity
         }
     }
     private void resetStream() {
+        if (Log.isLoggable(TAG, Log.DEBUG))
+            statsResets++;
         releaseDecoder();
         sentReady = false;
         main.postDelayed(this::maybeReady, 250);

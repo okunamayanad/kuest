@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import logging
+import os
 import struct
 import time
 
@@ -86,6 +87,7 @@ class Session:
         self.focus_announced = None
         self.focus_sequence = 0
         self.focus_acked = 0
+        self.video_stats = os.environ.get('KUEST_VIDEO_STATS') == '1'
         self.slots = {}
         self.generations = 0
         self.focused = None
@@ -106,9 +108,25 @@ class Session:
         if not s.ready or s.capture or not s.rect or s.pending:
             return
 
+        stats_started = time.monotonic()
+        frames = 0
+        max_send = 0.0
+        report_stats = self.video_stats
+
         def publish(data, pts, width, height):
+            nonlocal frames, stats_started, max_send
             if s.capture is stream:
+                before = time.monotonic() if report_stats else 0
                 self.link.frame(encode_frame(s.number, s.generation, data, pts, width, height, s.regions))
+                if report_stats:
+                    now = time.monotonic()
+                    frames += 1
+                    max_send = max(max_send, now - before)
+                    elapsed = now - stats_started
+                    if elapsed >= 5:
+                        log.info("video stats slot=%d gen=%d fps=%.1f max_send_ms=%.1f",
+                                 s.number, s.generation, frames / elapsed, max_send * 1000)
+                        frames, max_send, stats_started = 0, 0.0, now
 
         # The transparent dock keeps a single output node across popup changes.
         # Other slots always use per-window capture.
