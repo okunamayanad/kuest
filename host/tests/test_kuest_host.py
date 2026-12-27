@@ -182,10 +182,30 @@ class SessionTests(SessionFixture):
         self.assertIsNone(self.session.by_id("editor"))
         self.windows["editor"]["minimized"] = False
         self.tick()
+        self.assertIsNone(self.session.by_id("editor"))
+        self.clock.monotonic.return_value += .81
+        self.tick()
         restored = self.session.by_id("editor")
         self.assertGreater(restored.generation, app.generation)
         self.link.control.assert_called_with("slot_open", slot=restored.number,
                                              generation=restored.generation, title="editor")
+
+    def test_rapid_restore_without_minimized_snapshot_is_not_blocked_forever(self):
+        app = self.open_window("editor")
+        self.send(app, "ready")
+        self.send(app, "minimize")
+        # The minimize command succeeded, but the user restored before the
+        # polling snapshot. Keep the window closed briefly, then recover.
+        self.assertFalse(self.windows["editor"]["minimized"])
+        self.clock.monotonic.return_value += .79
+        self.tick()
+        self.assertIsNone(self.session.by_id("editor"))
+        self.clock.monotonic.return_value += .02
+        self.tick()
+        restored = self.session.by_id("editor")
+        self.assertIsNotNone(restored)
+        self.assertEqual(restored.number, app.number)
+        self.assertGreater(restored.generation, app.generation)
 
     def test_recreated_panel_keeps_output_and_original_release_owner(self):
         self.send(self.panel, "ready")

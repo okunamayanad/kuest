@@ -91,6 +91,7 @@ class Session:
         self.focused = None
         self.blocked = set()
         self.reuse_after = {}
+        self.restore_after = {}
         self.running = True
 
     def by_id(self, uuid):
@@ -160,14 +161,19 @@ class Session:
         finally:
             self.outputs.remove(s.number)
 
-    def drop(self, s, minimize=False):
+    def drop(self, s, minimize=False, rapid_restore=False):
         if minimize:
             self.desktop.minimize(s.uuid)
             self.blocked.add(s.uuid)
         self.release(s)
         del self.slots[s.number]
         if s.number:
-            self.reuse_after[s.number] = time.monotonic() + 0.8
+            now = time.monotonic()
+            self.reuse_after[s.number] = now + 0.8
+            # A rapid minimize/restore previously walked through different
+            # slots, repeatedly opening native Activities and KWin outputs
+            # while Android was still destroying the preceding task.
+            self.restore_after[s.uuid] = (now + 0.8, rapid_restore)
             self.link.control("slot_close", slot=s.number, generation=s.generation)
         log.info("released slot=%d generation=%d", s.number, s.generation)
 
@@ -188,7 +194,7 @@ class Session:
             s.ready = True
             self.start_video(s)
         elif kind == "minimize" and s.number:
-            self.drop(s, minimize=True)
+            self.drop(s, minimize=True, rapid_restore=True)
         elif kind == "focus":
             s.used = time.monotonic_ns()
             if self.focus_sync and s.number:
@@ -225,6 +231,15 @@ class Session:
         windows = {w["id"]: w for w in state["windows"]
                    if w["dock"] or not self.pids or w.get("pid") in self.pids}
         self.blocked.intersection_update(windows)
+        now = time.monotonic()
+        for uuid, (deadline, rapid_restore) in list(self.restore_after.items()):
+            if uuid not in windows or now >= deadline:
+                del self.restore_after[uuid]
+                # A minimize followed by an immediate restore can happen
+                # between snapshots. The async stale-state guard must expire,
+                # or the restored application would remain blocked forever.
+                if rapid_restore:
+                    self.blocked.discard(uuid)
         screens = {o["name"]: o for o in state["outputs"]}
         dock = self.slots.get(0)
         panels = [w for w in windows.values() if w["dock"]]
@@ -304,7 +319,8 @@ class Session:
         # KWin lists older windows first. Allocate focused windows last on
         # initial connection so they cannot be evicted by background windows.
         for w in sorted(apps, key=lambda w: w["active"]):
-            if not w["minimized"] and w["id"] not in self.blocked and not self.by_id(w["id"]):
+            if (not w["minimized"] and w["id"] not in self.blocked
+                    and w["id"] not in self.restore_after and not self.by_id(w["id"])):
                 self.add(w)
                 # Re-read after every hotplug. Do not act on stale geometry.
                 return
@@ -335,3 +351,4 @@ class Session:
                 log.exception("Could not release slot %d", s.number)
         self.slots.clear()
         self.reuse_after.clear()
+        self.restore_after.clear()
