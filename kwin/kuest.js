@@ -9,6 +9,10 @@
     function find(key) { return workspace.windowList().find(w => id(w) === key); }
     function shell(w) { return /^(org\.kde\.)?plasmashell$/i.test(String(w.resourceClass)); }
     function panel(w) { return w.dock && shell(w); }
+    function runner(w) {
+        return /^(org\.kde\.)?krunner(?:\.desktop)?$/i.test(String(w.resourceClass)) ||
+               /^(org\.kde\.)?krunner(?:\.desktop)?$/i.test(String(w.desktopFileName));
+    }
     function rect(g) {
         return {x: g.x, y: g.y, width: g.width, height: g.height};
     }
@@ -27,7 +31,12 @@
         const windows = [], popups = [];
         for (const w of workspace.windowList()) {
             if (w.deleted || !w.output) continue;
-            if (panel(w) || ((w.normalWindow || w.dialog) && !w.specialWindow &&
+            // KRunner is a native layer-shell popup even when KWin reports
+            // a normal window type. Never allocate it a separate Quest slot.
+            if (runner(w)) {
+                if (!w.minimized && w.output.name === "Virtual-kuest-0")
+                    popups.push(describe(w));
+            } else if (panel(w) || ((w.normalWindow || w.dialog) && !w.specialWindow &&
                               !shell(w) && !w.popupWindow)) {
                 windows.push(describe(w));
             } else if (shell(w) && !w.desktopWindow &&

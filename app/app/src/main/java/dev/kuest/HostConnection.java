@@ -98,6 +98,17 @@ public final class HostConnection {
         }
         sendJson(event.toString());
     }
+    public void key(int slot, int generation, int code, boolean down) {
+        JSONObject o = base("key", slot, generation);
+        try {
+            o.put("code", code);
+            o.put("down", down);
+        } catch (Exception ignored) {}
+        sendJson(o.toString());
+    }
+    public void releaseKeys(int slot, int generation) {
+        sendSlotJson("keys_release", slot, generation);
+    }
     public void minimize(int slot, int generation) {
         sendSlotJson("minimize", slot, generation);
     }

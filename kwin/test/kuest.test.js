@@ -162,6 +162,20 @@ async function snapshotFiltersWindowsAndFindsPopups() {
     assert.strictEqual(state.windows.find(w => w.id === "dock").dock, true);
 }
 
+async function runnerIsOnlyARealDockPopup() {
+    const physical = output("DP-1", 0, 0, 1920, 1080);
+    const dockOutput = output("Virtual-kuest-0", 3000, 0, 1920, 800);
+    const runner = windowObject("runner", {output: dockOutput, resourceClass: "org.kde.krunner"});
+    const physicalRunner = windowObject("physical-runner", {output: physical, resourceClass: "krunner"});
+    const unrelated = windowObject("other", {output: physical});
+    const h = harness({windows: [runner, physicalRunner, unrelated], outputs: [physical, dockOutput]});
+    h.queue({seq: 1, op: "snapshot"});
+    h.start();
+    await h.wait();
+    assert.deepStrictEqual(h.exchanges[1].data.windows.map(w => w.id), ["other"]);
+    assert.deepStrictEqual(h.exchanges[1].data.popups.map(w => w.id), ["runner"]);
+    assert.strictEqual(physicalRunner.output, physical);
+}
 async function errorsAreReturnedThroughExchangeWithoutMutation() {
     const physical = output("DP-1", 0, 0, 1920, 1080);
     const app = windowObject("app", {output: physical});
@@ -180,6 +194,7 @@ async function errorsAreReturnedThroughExchangeWithoutMutation() {
     await lifecycleThroughExchange();
     await repairAfterMissedOutputSignal();
     await snapshotFiltersWindowsAndFindsPopups();
+    await runnerIsOnlyARealDockPopup();
     await errorsAreReturnedThroughExchangeWithoutMutation();
     console.log("kwin kuest DBus Exchange tests passed");
 })().catch(error => {

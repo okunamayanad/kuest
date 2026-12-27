@@ -91,6 +91,7 @@ class Session:
         self.slots = {}
         self.generations = 0
         self.focused = None
+        self.dock_popup_active = False
         self.blocked = set()
         self.reuse_after = {}
         self.restore_after = {}
@@ -174,6 +175,7 @@ class Session:
     def release(self, s):
         self.stop_video(s)
         self.outputs.release_buttons()
+        self.outputs.release_keys()
         try:
             self.desktop.release(s.owner)
         finally:
@@ -232,6 +234,15 @@ class Session:
             if 0 < w <= 16384 and 0 < h <= 16384:
                 dims = size(w, h)
                 s.pending = () if dims == s.size else (time.monotonic() + .35, dims)
+        elif kind == "key" and s.ready:
+            # Do not send fresh keystrokes to an unrelated desktop app if
+            # the KWin focus request was denied. Key releases still clear the
+            # session key state when focus changes during a shortcut.
+            if (msg.get("down") is False or self.focused == s.uuid
+                    or self.dock_popup_active):
+                self.outputs.key(msg)
+        elif kind == "keys_release":
+            self.outputs.release_keys()
         elif kind == "input" and s.rect:
             if s.regions is not None and msg["kind"] in ("down", "scroll"):
                 # A press outside an open menu dismisses the Plasma grab.
@@ -261,6 +272,9 @@ class Session:
         screens = {o["name"]: o for o in state["outputs"]}
         dock = self.slots.get(0)
         panels = [w for w in windows.values() if w["dock"]]
+        self.dock_popup_active = bool(dock and any(
+            p.get("active") and p["output"] == dock.name
+            for p in state.get("popups", [])))
         if not dock and panels:
             self.add(panels[0])
             return

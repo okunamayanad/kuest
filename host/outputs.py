@@ -44,6 +44,7 @@ class Outputs:
         self.owned = {}
         self.pointer = None
         self.buttons = set()
+        self.keys = set()
         screens = desktop.snapshot()["outputs"]
         if not screens or any(s["name"].startswith("Virtual-kuest-") for s in screens):
             raise RuntimeError("Missing physical display or an existing kuest session")
@@ -111,6 +112,22 @@ class Outputs:
                 if math.isfinite(value) and value:
                     self.send(f"axis {axis} {max(-1200, min(1200, value * -15))}")
 
+    def key(self, msg):
+        code, down = msg.get("code"), msg.get("down")
+        # Only standard keyboard keys, never power/sleep/media buttons.
+        if type(code) is not int or type(down) is not bool or not (
+                1 <= code <= 83 or 86 <= code <= 88 or 96 <= code <= 111 or
+                code in (119, 125, 126, 127)):
+            return
+        if down != (code in self.keys):
+            self.send(f"key {code} {int(down)}")
+            (self.keys.add if down else self.keys.discard)(code)
+
+    def release_keys(self):
+        for code in self.keys.copy():
+            self.send(f"key {code} 0")
+            self.keys.remove(code)
+
     def release_buttons(self):
         for button in self.buttons.copy():
             self.send(f"button {button} 0")
@@ -120,6 +137,7 @@ class Outputs:
         if self.pointer:
             try:
                 self.release_buttons()
+                self.release_keys()
                 self.pointer.stdin.close()
                 self.pointer.wait(1)
             finally:

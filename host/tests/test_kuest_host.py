@@ -62,6 +62,23 @@ class SessionFixture(unittest.TestCase):
 
 
 class SessionTests(SessionFixture):
+    def test_keyboard_is_forwarded_only_for_live_ready_generation(self):
+        app = self.open_window("editor")
+        self.send(app, "key", code=15, down=True)
+        self.outputs.key.assert_not_called()
+        self.send(app, "ready")
+        self.send(app, "key", code=15, down=True)
+        self.outputs.key.assert_not_called()
+        self.windows["editor"]["active"] = True
+        self.tick()
+        self.send(app, "key", code=15, down=True)
+        self.outputs.key.assert_called_once()
+        self.session.command(dict(type="key", slot=app.number,
+            generation=app.generation - 1, code=15, down=False))
+        self.assertEqual(self.outputs.key.call_count, 1)
+        self.send(app, "keys_release")
+        self.outputs.release_keys.assert_called()
+
     def test_minimize_can_temporarily_displace_an_established_window(self):
         first = self.open_window("first")
         other = self.open_window("other")

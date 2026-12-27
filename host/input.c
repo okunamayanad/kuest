@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include <linux/input-event-codes.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wayland-client.h>
@@ -32,7 +33,7 @@ int main(void) {
         fputs("fake input unavailable\n", stderr);
         return 3;
     }
-    org_kde_kwin_fake_input_authenticate(fake, "Kuest", "Forward Quest pointer and touch input");
+    org_kde_kwin_fake_input_authenticate(fake, "Kuest", "Forward Quest pointer, touch and keyboard input");
     wl_display_roundtrip(display);
     puts("ready");
     char line[512];
@@ -47,6 +48,9 @@ int main(void) {
                                                    wl_fixed_from_double(b));
         else if (sscanf(line, "button %u %u", &id, &state) == 2)
             org_kde_kwin_fake_input_button(fake, id, state);
+        else if (sscanf(line, "key %u %u", &id, &state) == 2 &&
+                 org_kde_kwin_fake_input_get_version(fake) >= 4 && id <= KEY_MAX && state <= 1)
+            org_kde_kwin_fake_input_keyboard_key(fake, id, state);
         else if (sscanf(line, "axis %u %lf", &id, &a) == 2)
             org_kde_kwin_fake_input_axis(fake, id, wl_fixed_from_double(a));
         else

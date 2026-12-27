@@ -14,6 +14,7 @@ import android.util.Log;
 import android.util.LongSparseArray;
 import android.view.Gravity;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.SurfaceHolder;
@@ -121,7 +122,38 @@ public class StreamActivity
         maybeReady();
     }
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && generation != 0)
+            HostConnection.get().releaseKeys(streamId, generation);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int action = event.getAction();
+        // Only physical keyboard events delivered by Horizon. Never intercept
+        // system Back, volume or power keys, nor controller/gamepad buttons.
+        InputDevice device = event.getDevice();
+        int code = event.getScanCode();
+        int key = event.getKeyCode();
+        if (active && !hostClosed && generation != 0 && device != null && !device.isVirtual()
+                && (event.getSource() & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD
+                && key != KeyEvent.KEYCODE_BACK && key != KeyEvent.KEYCODE_HOME
+                && (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP)
+                && ((code >= 1 && code <= 83) || (code >= 86 && code <= 88)
+                    || (code >= 96 && code <= 111) || code == 119 || code == 125
+                    || code == 126 || code == 127)) {
+            if (event.getRepeatCount() == 0 || action == KeyEvent.ACTION_UP)
+                HostConnection.get().key(streamId, generation, code,
+                    action == KeyEvent.ACTION_DOWN);
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
     protected void onStop() {
+        HostConnection.get().releaseKeys(streamId, generation);
         active = false;
         sentReady = false;
         releaseDecoder();
