@@ -88,6 +88,12 @@
         if (!w) return {gone:true};
         if (panel(w)) throw new Error("Panel placement belongs to Plasma");
         if (c.op === "minimize") { w.minimized = true; return {minimized: w.minimized}; }
+        if (c.op === "focus") {
+            // Native focus only; a pointer crossing a panel is not activation.
+            if (w.minimized || !assignments[c.id]) return {focused:false};
+            workspace.activeWindow = w;
+            return {focused: !!w.active};
+        }
         if (c.op !== "assign") throw new Error("Unknown operation");
         const o = output(c.output);
         if (!o || !o.geometry || !c.output.startsWith("Virtual-kuest-"))

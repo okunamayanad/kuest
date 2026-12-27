@@ -53,3 +53,14 @@ controls presentation only. Pointer coordinates remain relative to that output.
 
 For older clients the host keeps the original panel and popup capture behavior.
 If the header lacks regions, the client draws the whole legacy frame.
+
+## Native focus
+
+Clients advertise `"focus_sync":true` in hello. The host then sends
+`focus` (slot, generation, monotonically increasing seq) when the active KWin
+window changes to a ready native panel. Android requests the existing AppTask
+be foregrounded, and sends its actual window focus event. The callback
+includes ack=seq only when it corresponds to a recent host request; otherwise
+the host activates the corresponding KWin window. No hover is treated as a
+focus event. Slot 0 is never raised by this path. Native Horizon spatial
+raise/focus must be tested, since Android does not guarantee it.

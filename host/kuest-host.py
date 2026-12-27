@@ -92,7 +92,8 @@ def serve(sock, args, stopping):
         stack.callback(outputs.close)
         session = Session(desktop, outputs, link, Capture, limit=args.limit,
                           pids=args.pid, bitrate=args.bitrate,
-                          dock_regions=hello.get("dock_regions") is True)
+                          dock_regions=hello.get("dock_regions") is True,
+                          focus_sync=hello.get("focus_sync") is True)
         stack.callback(session.close)
         stack.callback(link.control, "off")
         log.info("Quest connected, entering headset mode")

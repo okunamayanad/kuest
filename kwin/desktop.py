@@ -167,6 +167,9 @@ class Desktop:
         except (dbus.DBusException, RuntimeError, ValueError) as exc:
             logging.warning("Waiting for Plasma panel during restart: %s", exc)
 
+    def focus(self, key):
+        return self.call("focus", id=key).get("focused", False)
+
     def minimize(self, key):
         result = self.call("minimize", id=key)
         if result.get("minimized") is False:

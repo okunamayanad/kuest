@@ -1,6 +1,7 @@
 package dev.kuest;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.ColorDrawable;
@@ -32,6 +33,7 @@ public class StreamActivity
     private int generation;
     private boolean dock, active, hostClosed, sentReady, firstFrame;
     private int pressedButton;
+    private long pendingFocusSequence, pendingFocusUntil;
     private AspectSurfaceView surfaceView;
     private View video;
     private DockView dockView;
@@ -296,8 +298,6 @@ public class StreamActivity
             pressedButton = 0;
         }
         HostConnection.get().input(streamId, generation, kind, p[0], p[1], button, 0, 0);
-        if (action == MotionEvent.ACTION_DOWN)
-            HostConnection.get().focus(streamId, generation);
         return true;
     }
     private boolean handleGenericMotion(MotionEvent e) {
@@ -336,9 +336,49 @@ public class StreamActivity
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus || dock || generation == 0 || !active || hostClosed)
+            return;
+        long ack = android.os.SystemClock.uptimeMillis() <= pendingFocusUntil
+            ? pendingFocusSequence : 0;
+        pendingFocusSequence = 0;
+        HostConnection.get().focus(streamId, generation, ack);
+        Log.i(TAG, "window focus slot=" + streamId + " generation=" + generation + " ack=" + ack);
+    }
+
+    @Override
+    public void onHostFocus(int slot, int gen, long sequence) {
+        if (dock || slot != streamId || gen != generation || hostClosed)
+            return;
+        if (hasWindowFocus()) {
+            HostConnection.get().focus(streamId, generation, sequence);
+            return;
+        }
+        // The window manager owns spatial focus and stacking; this is a
+        // public request to foreground our existing task, not launch another.
+        pendingFocusSequence = sequence;
+        pendingFocusUntil = android.os.SystemClock.uptimeMillis() + 700;
+        try {
+            ActivityManager manager = getSystemService(ActivityManager.class);
+            for (ActivityManager.AppTask task : manager.getAppTasks()) {
+                if (task.getTaskInfo().taskId == getTaskId()) {
+                    task.moveToFront();
+                    Log.i(TAG, "foreground requested slot=" + streamId + " seq=" + sequence);
+                    return;
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "foreground unavailable slot=" + streamId, e);
+        }
+        pendingFocusSequence = 0;
+    }
+
+    @Override
     public void onSlotOpen(int slot, int gen, String title) {
         if (slot == streamId && gen != 0) {
             generation = gen;
+            pendingFocusSequence = 0;
             sentReady = false;
             releaseDecoder();
             maybeReady();

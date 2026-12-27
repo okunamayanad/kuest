@@ -45,6 +45,8 @@ function harness({windows = [], outputs = []} = {}) {
     };
     const workspace = {
         screens: outputs, windowList: () => windows,
+        set activeWindow(w) { for (const candidate of windows) candidate.active = candidate === w; },
+        get activeWindow() { return windows.find(w => w.active); },
         sendClientToScreen(window, destination) {
             window.output = destination;
             window.outputChanged.emit();
@@ -94,10 +96,11 @@ async function lifecycleThroughExchange() {
         {seq: 5, op: "snapshot"},
         {seq: 6, op: "release", id: "app"},
         {seq: 7, op: "snapshot"},
+        {seq: 8, op: "focus", id: "app"},
     );
     h.start();
     await h.wait();
-    assert.strictEqual(h.exchanges.length, 8, "initial request plus one response per command");
+    assert.strictEqual(h.exchanges.length, 9, "initial request plus one response per command");
     assert.strictEqual(h.exchanges[0].seq, undefined, "script starts with an unsequenced handshake");
     assert.strictEqual(h.exchanges[1].seq, 1);
     assert.strictEqual(h.exchanges[2].seq, 2);
@@ -107,6 +110,7 @@ async function lifecycleThroughExchange() {
     assert.strictEqual(JSON.stringify(app.frameGeometry), JSON.stringify({x: 111, y: 222, width: 640, height: 480}),
         "release restores the original geometry");
     assert.strictEqual(app.minimized, true, "minimize is retained until the host changes it");
+    assert.strictEqual(h.exchanges[8].data.focused, false, "must not activate minimized/unassigned windows");
     assert.strictEqual(app.maximizeHorizontal, true, "release restores the saved maximize state");
 }
 
@@ -122,9 +126,11 @@ async function repairAfterMissedOutputSignal() {
             return {seq: 2, op: "repair", id: "app"};
         }},
         {seq: 3, op: "snapshot"},
+        {seq: 4, op: "focus", id: "app"},
     );
     h.start();
     await h.wait();
+    assert.strictEqual(h.exchanges[4].data.focused, true);
     assert.strictEqual(h.exchanges[2].error, undefined);
     assert.strictEqual(h.exchanges[3].data.windows[0].output, virtual.name);
 }

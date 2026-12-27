@@ -76,12 +76,16 @@ class Slot:
 
 class Session:
     def __init__(self, desktop, outputs, link, capture, *, limit=11, pids=None, bitrate=6000,
-                 dock_regions=False):
+                 dock_regions=False, focus_sync=False):
         if not 1 <= limit <= 11:
             raise ValueError("Application capacity must be between 1 and 11")
         self.desktop, self.outputs, self.link = desktop, outputs, link
         self.capture, self.limit, self.pids, self.bitrate = capture, limit, pids, bitrate
         self.dock_regions = dock_regions
+        self.focus_sync = focus_sync
+        self.focus_announced = None
+        self.focus_sequence = 0
+        self.focus_acked = 0
         self.slots = {}
         self.generations = 0
         self.focused = None
@@ -187,6 +191,18 @@ class Session:
             self.drop(s, minimize=True)
         elif kind == "focus":
             s.used = time.monotonic_ns()
+            if self.focus_sync and s.number:
+                # An Android callback caused by a host request acknowledges
+                # that request, rather than trying to activate KWin again.
+                ack = msg.get("ack")
+                if ack is not None:
+                    if isinstance(ack, int) and 0 < ack <= self.focus_sequence:
+                        self.focus_acked = max(self.focus_acked, ack)
+                        log.debug("Quest focus acknowledged slot=%d seq=%d", s.number, ack)
+                    return
+                if self.desktop.focus(s.uuid):
+                    self.focus_announced = (s.number, s.generation)
+                    log.debug("Quest activated slot=%d", s.number)
         elif kind == "resize" and s.number:
             w, h = msg["width"], msg["height"]
             if 0 < w <= 16384 and 0 < h <= 16384:
@@ -293,11 +309,22 @@ class Session:
                 # Re-read after every hotplug. Do not act on stale geometry.
                 return
         current = next((w["id"] for w in apps if w["active"]), None)
+        active = self.by_id(current)
         if current != self.focused:
             self.focused = current
-            active = self.by_id(current)
             if active:
                 active.used = time.monotonic_ns()
+            else:
+                self.focus_announced = None
+        if self.focus_sync and active and active.ready:
+            identity = (active.number, active.generation)
+            if self.focus_announced != identity:
+                self.focus_announced = identity
+                self.focus_sequence += 1
+                self.link.control("focus", slot=active.number, generation=active.generation,
+                                  seq=self.focus_sequence)
+                log.debug("KWin requested Quest focus slot=%d seq=%d", active.number,
+                          self.focus_sequence)
 
     def close(self):
         self.running = False

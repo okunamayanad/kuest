@@ -269,6 +269,45 @@ class SessionTests(SessionFixture):
         self.assertEqual(packet[10 + header_len:], payload)
 
 
+class FocusSyncTests(SessionFixture):
+    options = dict(focus_sync=True)
+
+    def test_kwin_focus_announces_existing_ready_panel_once(self):
+        a = self.open_window("a")
+        b = self.open_window("b")
+        self.windows["a"]["active"] = True
+        self.tick()
+        self.assertNotIn("focus", [c.args[0] for c in self.link.control.call_args_list])
+        self.send(a, "ready")
+        self.tick()
+        self.link.control.assert_called_with("focus", slot=a.number, generation=a.generation, seq=1)
+        self.link.control.reset_mock()
+        self.tick()
+        self.link.control.assert_not_called()
+        self.send(a, "focus", ack=1)
+        self.desktop.focus.assert_not_called()
+        self.send(b, "ready")
+        self.windows["a"]["active"] = False
+        self.windows["b"]["active"] = True
+        self.tick()
+        self.link.control.assert_called_once_with("focus", slot=b.number, generation=b.generation, seq=2)
+
+    def test_quest_focus_activates_kwin_without_echo(self):
+        app = self.open_window("app")
+        self.send(app, "ready")
+        self.desktop.focus.return_value = True
+        self.link.control.reset_mock()
+        self.send(app, "focus")
+        self.desktop.focus.assert_called_once_with("app")
+        self.windows["app"]["active"] = True
+        self.tick()
+        self.link.control.assert_not_called()
+        self.send(self.panel, "focus")
+        self.desktop.focus.assert_called_once_with("app")
+        self.session.command(dict(type="focus", slot=app.number, generation=app.generation-1))
+        self.desktop.focus.assert_called_once_with("app")
+
+
 class DockRegionTests(SessionFixture):
     options = dict(dock_regions=True)
 

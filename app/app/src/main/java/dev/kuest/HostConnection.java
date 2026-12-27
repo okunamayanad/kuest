@@ -29,6 +29,7 @@ public final class HostConnection {
         void onSlotOpen(int slot, int generation, String title);
         void onSlotClose(int slot, int generation);
         void onHostOff();
+        default void onHostFocus(int slot, int generation, long sequence) {}
         void onConnectionState(boolean connected, String message);
     }
     private static final String TAG = "KUEST";
@@ -87,8 +88,14 @@ public final class HostConnection {
     public void ready(int slot, int generation) {
         sendSlotJson("ready", slot, generation);
     }
-    public void focus(int slot, int generation) {
-        sendSlotJson("focus", slot, generation);
+    public void focus(int slot, int generation, long acknowledgedSequence) {
+        JSONObject event = base("focus", slot, generation);
+        if (acknowledgedSequence != 0) {
+            try {
+                event.put("ack", acknowledgedSequence);
+            } catch (Exception ignored) {}
+        }
+        sendJson(event.toString());
     }
     public void minimize(int slot, int generation) {
         sendSlotJson("minimize", slot, generation);
@@ -156,7 +163,7 @@ public final class HostConnection {
                 connected = true;
                 backoff = 400;
                 writeDirect(candidate.getOutputStream(),
-                    "{\"type\":\"hello\",\"version\":1,\"dock_regions\":true}");
+                    "{\"type\":\"hello\",\"version\":1,\"dock_regions\":true,\"focus_sync\":true}");
                 state(true, "Connected");
                 readLoop(candidate);
             } catch (Exception e) {
@@ -232,6 +239,20 @@ public final class HostConnection {
                     Listener current = listeners.get(slot);
                     if (current != null)
                         current.onSlotClose(slot, gen);
+                });
+            }
+        } else if ("focus".equals(type)) {
+            int slot = o.optInt("slot", -1), gen = o.optInt("generation", 0);
+            long seq = o.optLong("seq", 0);
+            Open open = desired.get(slot);
+            if (valid(slot) && slot != 0 && open != null && open.generation == gen && seq > 0) {
+                long epoch = connectionEpoch;
+                main.post(() -> {
+                    if (epoch != connectionEpoch || desired.get(slot) != open)
+                        return;
+                    Listener current = listeners.get(slot);
+                    if (current != null)
+                        current.onHostFocus(slot, gen, seq);
                 });
             }
         } else if ("off".equals(type)) {
