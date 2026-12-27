@@ -79,6 +79,15 @@ class SessionTests(SessionFixture):
         self.send(app, "keys_release")
         self.outputs.release_keys.assert_called()
 
+    def test_slot_open_carries_initial_capture_dimensions(self):
+        self.windows["portrait"] = dict(id="portrait", title="Portrait", dock=False,
+            minimized=False, active=False, output="DP-1", x=0, y=0, width=720, height=1280)
+        self.tick()
+        app = self.session.by_id("portrait")
+        self.assertEqual(app.size, (720, 1280))
+        self.link.control.assert_any_call("slot_open", slot=app.number,
+            generation=app.generation, title="Portrait", width=720, height=1280)
+
     def test_minimize_can_temporarily_displace_an_established_window(self):
         first = self.open_window("first")
         other = self.open_window("other")
@@ -156,7 +165,7 @@ class SessionTests(SessionFixture):
         self.assertIs(self.session.by_id("first"), first)
         self.assertEqual(self.link.control.call_args_list[-2:], [
             call("slot_close", slot=second.number, generation=second.generation),
-            call("slot_open", slot=second.number, generation=third.generation, title="third"),
+            call("slot_open", slot=second.number, generation=third.generation, title="third", width=1280, height=800),
         ])
 
     def test_stale_controls_cannot_target_reused_slot(self):
@@ -205,7 +214,7 @@ class SessionTests(SessionFixture):
         restored = self.session.by_id("editor")
         self.assertGreater(restored.generation, app.generation)
         self.link.control.assert_called_with("slot_open", slot=restored.number,
-                                             generation=restored.generation, title="editor")
+                                             generation=restored.generation, title="editor", width=1280, height=800)
 
     def test_rapid_restore_without_minimized_snapshot_is_not_blocked_forever(self):
         app = self.open_window("editor")

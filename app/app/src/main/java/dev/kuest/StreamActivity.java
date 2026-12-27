@@ -122,13 +122,6 @@ public class StreamActivity
         maybeReady();
     }
     @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (!hasFocus && generation != 0)
-            HostConnection.get().releaseKeys(streamId, generation);
-    }
-
-    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int action = event.getAction();
         // Only physical keyboard events delivered by Horizon. Never intercept
@@ -398,6 +391,8 @@ public class StreamActivity
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && generation != 0)
+            HostConnection.get().releaseKeys(streamId, generation);
         if (!hasFocus || dock || generation == 0 || !active || hostClosed)
             return;
         long ack = android.os.SystemClock.uptimeMillis() <= pendingFocusUntil

@@ -1,6 +1,9 @@
 package dev.kuest;
 
+import android.app.ActivityOptions;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
@@ -51,12 +54,16 @@ public final class HostConnection {
     private volatile long connectionEpoch;
     private Thread thread;
     private Context context;
+    private boolean requestLaunchBounds;
     private static final class Open {
         final int generation;
         final String title;
-        Open(int generation, String title) {
+        final int width, height;
+        Open(int generation, String title, int width, int height) {
             this.generation = generation;
             this.title = title;
+            this.width = width;
+            this.height = height;
         }
     }
     public static HostConnection get() {
@@ -64,8 +71,16 @@ public final class HostConnection {
     }
     private HostConnection() {}
 
-    public synchronized void configure(Context context, String host, int port) {
+    public synchronized void configure(Context context, String host, int port,
+        boolean testLaunchBounds) {
         this.context = context.getApplicationContext();
+        // Android exposes 2D launch bounds, not a Horizon world-space pose.
+        // On this headset freeform support is absent; keep native defaults
+        // unless the optional diagnostic is explicitly enabled.
+        requestLaunchBounds = this.context.getPackageManager().hasSystemFeature(
+            PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)
+            || (testLaunchBounds && this.context.getPackageManager().hasSystemFeature(
+                PackageManager.FEATURE_PICTURE_IN_PICTURE));
         if (host != null && !host.isEmpty())
             this.host = host;
         if (port > 0 && port <= 65535)
@@ -231,7 +246,8 @@ public final class HostConnection {
         if ("slot_open".equals(type)) {
             int slot = o.optInt("slot", -1), gen = o.optInt("generation", 0);
             if (valid(slot)) {
-                Open open = new Open(gen, o.optString("title", ""));
+                Open open = new Open(gen, o.optString("title", ""),
+                    o.optInt("width", 0), o.optInt("height", 0));
                 desired.put(slot, open);
                 main.post(() -> {
                     if (desired.get(slot) != open)
@@ -240,7 +256,7 @@ public final class HostConnection {
                     if (current != null)
                         current.onSlotOpen(slot, gen, open.title);
                     else
-                        launch(slot, gen, open.title);
+                        launch(slot, open);
                 });
             }
         } else if ("slot_close".equals(type)) {
@@ -338,17 +354,34 @@ public final class HostConnection {
             }
         });
     }
-    private void launch(int slot, int generation, String title) {
+    private void launch(int slot, Open open) {
         if (slot == 0 || context == null || !connected || hostOff)
             return;
         Intent i = new Intent(context, StreamActivity.class)
                        .putExtra(StreamActivity.EXTRA_STREAM_ID, slot)
-                       .putExtra(StreamActivity.EXTRA_GENERATION, generation)
-                       .putExtra(StreamActivity.EXTRA_TITLE, title);
+                       .putExtra(StreamActivity.EXTRA_GENERATION, open.generation)
+                       .putExtra(StreamActivity.EXTRA_TITLE, open.title);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT
             | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
-        i.setData(android.net.Uri.parse("kuest://stream/" + slot + "/" + generation));
+        i.setData(android.net.Uri.parse("kuest://stream/" + slot + "/" + open.generation));
+        if (requestLaunchBounds && validLaunchSize(open.width, open.height)) {
+            try {
+                // Request the initial pixel extent once; never use it to
+                // reposition an existing task. Horizon can ignore the hint.
+                ActivityOptions options = ActivityOptions.makeBasic().setLaunchBounds(
+                    new Rect(0, 0, open.width, open.height));
+                context.startActivity(i, options.toBundle());
+                Log.i(TAG, "requested launch bounds slot=" + slot + " "
+                    + open.width + "x" + open.height);
+                return;
+            } catch (IllegalArgumentException | SecurityException e) {
+                Log.w(TAG, "launch bounds rejected; use native default", e);
+            }
+        }
         context.startActivity(i);
+    }
+    private static boolean validLaunchSize(int width, int height) {
+        return width >= 320 && width <= 3840 && height >= 240 && height <= 2160;
     }
     private void sendJson(String json) {
         final byte[] line = (json + "\n").getBytes(StandardCharsets.UTF_8);

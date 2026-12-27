@@ -13,6 +13,7 @@ public final class MainActivity extends StreamActivity {
         super.onCreate(state);
         String host = getIntent().getStringExtra("host");
         int port = getIntent().getIntExtra("port", HostProtocol.DEFAULT_PORT);
-        HostConnection.get().configure(this, host, port);
+        HostConnection.get().configure(this, host, port,
+            getIntent().getBooleanExtra("test_launch_bounds", false));
     }
 }

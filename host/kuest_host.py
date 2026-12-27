@@ -169,7 +169,8 @@ class Session:
         self.slots[number] = s
         self.place(s)
         self.link.control("slot_open", slot=number, generation=s.generation,
-                          title=window.get("title", "")[:256])
+                          title=window.get("title", "")[:256],
+                          width=dims[0], height=dims[1])
         s.announced = time.monotonic()
 
     def release(self, s):
