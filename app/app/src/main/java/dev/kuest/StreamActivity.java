@@ -105,8 +105,7 @@ public class StreamActivity
         int gravity = dock ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
         root.addView(video, new FrameLayout.LayoutParams(-1, -1, gravity));
         if (dock) {
-            // Keep the indicator adjacent to the visible dock, not at the top of
-            // its large transparent popup canvas.
+            // Connection badge stays at the upper-right of the dock canvas.
             transportBadge = new TextView(this);
             transportBadge.setTextSize(12);
             transportBadge.setTextColor(Color.WHITE);
@@ -120,9 +119,9 @@ public class StreamActivity
             transportBadge.setClickable(false);
             transportBadge.setFocusable(false);
             FrameLayout.LayoutParams badge = new FrameLayout.LayoutParams(-2, -2,
-                Gravity.BOTTOM | Gravity.RIGHT);
+                Gravity.TOP | Gravity.RIGHT);
             badge.rightMargin = dp(10);
-            badge.bottomMargin = dp(10);
+            badge.topMargin = dp(10);
             root.addView(transportBadge, badge);
         }
         video.setOnTouchListener((v, e) -> handleTouch(e));
