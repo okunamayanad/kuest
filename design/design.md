@@ -98,9 +98,10 @@ KDE owns the controls and the minimize and restore behavior.
   and fallback; Kuest does not assign or change defaults.
 - Microphone capture requires the normal Android permission. Denying it
   does not prevent PC audio playback. Audio endpoints are session-scoped
-  and removed at disconnect. The initial implementation uses an independent
-  authenticated USB audio channel; wireless integration is a separate task.
-  ([research](research/2026-12-28-usb-audio.md))
+  and removed when the logical session ends. Audio uses a separate authenticated
+  USB or certificate-pinned TLS Wi-Fi channel; virtual audio devices remain
+  present through transport handover, without changing OS defaults.
+  ([USB research](research/2026-12-28-usb-audio.md), [Wi-Fi validation](research/2026-12-28-wifi-audio.md))
 
 ### Connection (decided 2026-12-28)
 - USB is preferred. Pair PC and Quest automatically over the existing physical

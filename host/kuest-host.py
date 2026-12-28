@@ -18,7 +18,7 @@ import sys
 import threading
 import time
 
-from audio import AudioServer
+from audio import AudioServer, DeviceLease, LAN_AUDIO_PORT
 from cleanup import OutputCleanup
 from kuest_host import Session
 from media import Capture
@@ -184,6 +184,7 @@ def serve(peer, args, stopping, admissions):
     resumable = peer.hello.get("transport_switch") is True
     transport = peer.transport
     audio = None
+    audio_devices = DeviceLease()
     def close_audio():
         nonlocal audio
         if audio is not None:
@@ -199,11 +200,17 @@ def serve(peer, args, stopping, admissions):
         if (new_peer.transport == "usb" and admissions.pairing
                 and new_peer.hello.get("transport_switch") is True):
             welcome["pairing"] = admissions.pairing.bootstrap()
-        # Audio v1 is loopback USB-only. Never put its token into a LAN welcome.
+        # USB v1 remains compatible. Wi-Fi requires v2 and the same
+        # certificate-pinned, paired TLS control connection.
         if new_peer.transport == "usb" and new_peer.hello.get("audio_v1") is True:
-            audio = AudioServer.start(getattr(args, "audio_port", None))
-            if audio:
-                welcome.update(audio.offer())
+            audio = AudioServer.start(getattr(args, "audio_port", None), devices=audio_devices)
+        elif (new_peer.transport == "wifi" and new_peer.hello.get("audio_v2") is True
+                and admissions.pairing and isinstance(new_peer.sock, ssl.SSLSocket)):
+            audio = AudioServer.start(getattr(args, "lan_audio_port", LAN_AUDIO_PORT),
+                                      devices=audio_devices, address=admissions.pairing.address,
+                                      tls=admissions.pairing.context)
+        if audio:
+            welcome.update(audio.offer())
         new_link.control("welcome", **welcome)
         new_link.reader.start()
         log.info("Quest %s via %s", "resumed" if resumed else "connected",
@@ -212,6 +219,7 @@ def serve(peer, args, stopping, admissions):
 
     with contextlib.ExitStack() as stack:
         # Complete the network handshake before potentially slow KWin startup.
+        stack.callback(audio_devices.close)
         link = attach(peer, False, [])
         stack.callback(link.close)
         stack.callback(close_audio)
@@ -308,6 +316,7 @@ def main():
     parser.add_argument("--limit", type=int, default=11, choices=range(1, 12))
     parser.add_argument("--lan-host", help="TLS LAN bind/advertise address or auto (default: disabled)")
     parser.add_argument("--lan-port", type=int, default=LAN_PORT)
+    parser.add_argument("--lan-audio-port", type=int, default=LAN_AUDIO_PORT)
     parser.add_argument("--once", action="store_true", help="exit after first disconnect")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")

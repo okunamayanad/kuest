@@ -79,7 +79,9 @@ final class TransportPairing {
         return b;
     }
 
-    Socket connect() throws Exception {
+    Socket connect() throws Exception { return connect(port); }
+
+    Socket connect(int endpointPort) throws Exception {
         final byte[] expected = pinBytes();
         X509TrustManager pinned = new X509TrustManager() {
             @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
@@ -108,9 +110,9 @@ final class TransportPairing {
         Socket raw = new Socket();
         try {
             raw.setTcpNoDelay(true);
-            raw.connect(new InetSocketAddress(host, port), 2500);
+            raw.connect(new InetSocketAddress(host, endpointPort), 2500);
             raw.setSoTimeout(3000);
-            SSLSocket encrypted = (SSLSocket) tls.getSocketFactory().createSocket(raw, host, port, true);
+            SSLSocket encrypted = (SSLSocket) tls.getSocketFactory().createSocket(raw, host, endpointPort, true);
             encrypted.setSoTimeout(3000);
             encrypted.startHandshake();
             return encrypted;

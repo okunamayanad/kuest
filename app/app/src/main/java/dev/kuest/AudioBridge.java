@@ -16,7 +16,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 
-/** One USB-only authenticated duplex PCM connection, separate from video/control. */
+/** One USB or pinned TLS authenticated duplex PCM connection, separate from video/control. */
 final class AudioBridge {
     private static final String TAG = "KUEST-AUDIO";
     private static final int RATE = 48000, SPEAKER_BYTES = 3840, MIC_BYTES = 1920;
@@ -25,9 +25,10 @@ final class AudioBridge {
     private boolean microphoneAllowed = true;
     private int port;
     private byte[] token;
+    private TransportPairing pairing;
     private Worker worker;
 
-    synchronized void start(Context context, int port, String tokenHex) {
+    synchronized void start(Context context, int port, String tokenHex, TransportPairing pairing) {
         stop();
         if (context == null || port <= 0 || port > 65535 || tokenHex.length() != 64)
             return;
@@ -41,6 +42,7 @@ final class AudioBridge {
         this.context = context.getApplicationContext();
         this.port = port;
         this.token = key;
+        this.pairing = pairing;
         launch();
     }
 
@@ -50,7 +52,7 @@ final class AudioBridge {
     }
 
     private void launch() {
-        worker = new Worker(port, token, micGranted());
+        worker = new Worker(port, token, micGranted(), pairing);
         worker.thread.start();
     }
 
@@ -70,6 +72,7 @@ final class AudioBridge {
         if (worker != null) worker.stop();
         worker = null;
         token = null;
+        pairing = null;
         context = null;
     }
 
@@ -77,15 +80,17 @@ final class AudioBridge {
         final int port;
         final byte[] token;
         final boolean micRequested;
+        final TransportPairing pairing;
         final Thread thread;
         volatile boolean stopped;
         volatile Socket socket;
         private volatile boolean micFailed;
 
-        Worker(int port, byte[] token, boolean micRequested) {
+        Worker(int port, byte[] token, boolean micRequested, TransportPairing pairing) {
             this.port = port;
             this.token = token;
             this.micRequested = micRequested;
+            this.pairing = pairing;
             thread = new Thread(this, "kuest-audio-playback");
         }
 
@@ -105,21 +110,23 @@ final class AudioBridge {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
             long delay = 400;
             while (!stopped) {
-                Socket s = new Socket();
-                socket = s;
+                Socket s = null;
                 try {
+                    if (stopped) return;
+                    s = pairing != null ? pairing.connect(port) : new Socket();
+                    socket = s;
                     if (stopped) return;
                     s.setTcpNoDelay(true);
                     s.setReceiveBufferSize(16384);
                     s.setSendBufferSize(8192);
-                    // The launcher creates a trusted USB ADB reverse. Never
-                    // send audio or token to a LAN address via this path.
-                    s.connect(new InetSocketAddress("127.0.0.1", port), 2500);
+                    // Only USB uses plaintext loopback. Wi-Fi is already pinned TLS.
+                    if (pairing == null)
+                        s.connect(new InetSocketAddress("127.0.0.1", port), 2500);
                     s.setSoTimeout(7000);
                     duplex(s);
                     delay = 400;
                 } catch (Exception e) {
-                    if (!stopped) Log.i(TAG, "USB audio disconnected");
+                    if (!stopped) Log.i(TAG, "audio disconnected");
                 } finally {
                     close(s);
                     socket = null;
@@ -159,7 +166,7 @@ final class AudioBridge {
                     throw new IOException("invalid microphone capability");
                 s.setSoTimeout(0);
                 if (stopped) return;
-                Log.i(TAG, "USB audio connected; microphone=" + (acceptedMic == 1));
+                Log.i(TAG, (pairing == null ? "USB" : "Wi-Fi") + " audio connected; microphone=" + (acceptedMic == 1));
                 if (acceptedMic == 1) {
                     recorder = new Thread(() -> {
                         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);

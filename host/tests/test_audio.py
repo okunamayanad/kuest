@@ -2,6 +2,8 @@ import os
 from pathlib import Path
 import select
 import socket
+import ssl
+import tempfile
 import subprocess
 import sys
 import threading
@@ -9,7 +11,8 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from audio import ACK, MAGIC, MIC_BYTES, SPEAKER_BYTES, AudioServer, PipeDevices, recv_exact
+from audio import ACK, MAGIC, MIC_BYTES, SPEAKER_BYTES, AudioServer, DeviceLease, PipeDevices, recv_exact
+from transport import Pairing
 
 
 class Devices:
@@ -134,6 +137,89 @@ class AudioTest(unittest.TestCase):
         self.assertEqual([("unload-module", "102"), ("unload-module", "101")],
                          commands[-2:])
         self.assertFalse(any("set-default" in a[0] for a in commands))
+
+
+class TlsAudioTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.pairing = Pairing("127.0.0.1", directory=self.tmp.name)
+        self.client = ssl.create_default_context(cafile=str(Path(self.tmp.name) / "cert.pem"))
+        self.client.check_hostname = False
+        self.devices = []
+        def factory(microphone):
+            d = Devices(microphone)
+            self.devices.append(d)
+            return d
+        self.lease = DeviceLease(factory)
+        self.addCleanup(self.lease.close)
+
+    def server(self, tls=True):
+        server = AudioServer(0, self.lease, tls=self.pairing.context if tls else None)
+        server.worker.start()
+        self.addCleanup(server.close)
+        return server
+
+    def connect(self, server, tls=True, token=None, mic=True):
+        raw = socket.create_connection(("127.0.0.1", server.port), timeout=4)
+        conn = self.client.wrap_socket(raw, server_hostname="Kuest paired host") if tls else raw
+        self.addCleanup(conn.close)
+        conn.sendall(MAGIC + (server.token if token is None else token) + bytes([mic]))
+        return conn
+
+    def check_pcm(self, conn, d):
+        speaker = bytes([161, 0, 95, 255]) * (SPEAKER_BYTES // 4)
+        mic = bytes([17, 2]) * (MIC_BYTES // 2)
+        os.write(d.speaker_write, speaker)
+        conn.sendall(mic[:63])
+        conn.sendall(mic[63:])
+        self.assertEqual(speaker, recv_exact(conn, SPEAKER_BYTES))
+        self.assertTrue(select.select([d.mic_read], [], [], 4)[0])
+        self.assertEqual(mic, os.read(d.mic_read, MIC_BYTES))
+
+    def test_tls_rejects_wrong_session_token_before_devices(self):
+        server = self.server()
+        conn = self.connect(server, token=bytes(32))
+        self.assertEqual(b"", conn.recv(1))
+        self.assertEqual([], self.devices)
+
+    def test_usb_wifi_usb_preserves_devices_and_duplex(self):
+        usb = self.server(tls=False)
+        conn = self.connect(usb, tls=False)
+        self.assertEqual(ACK + bytes([1]), recv_exact(conn, 2))
+        d = self.devices[-1]
+        self.check_pcm(conn, d)
+        usb.close()
+        self.assertFalse(d.closed.is_set())
+        wifi = self.server()
+        conn = self.connect(wifi)
+        self.assertEqual(ACK + bytes([1]), recv_exact(conn, 2))
+        self.assertEqual([d], self.devices)
+        self.check_pcm(conn, d)
+        wifi.close()
+        self.assertFalse(d.closed.is_set())
+        usb2 = self.server(tls=False)
+        conn = self.connect(usb2, tls=False)
+        self.assertEqual(ACK + bytes([1]), recv_exact(conn, 2))
+        self.assertEqual([d], self.devices)
+        self.check_pcm(conn, d)
+        usb2.close()
+        self.lease.close()
+        self.assertTrue(d.closed.is_set())
+
+    def test_tls_playback_only(self):
+        server = self.server()
+        conn = self.connect(server, mic=False)
+        self.assertEqual(ACK + bytes([0]), recv_exact(conn, 2))
+        d = self.devices[-1]
+        os.write(d.speaker_write, bytes(SPEAKER_BYTES))
+        self.assertEqual(bytes(SPEAKER_BYTES), recv_exact(conn, SPEAKER_BYTES))
+        conn.sendall(b"x")
+        self.assertEqual(b"", conn.recv(1))
+
+    def test_no_plaintext_nonloopback(self):
+        with self.assertRaises(ValueError):
+            AudioServer(0, address="0.0.0.0")
 
 
 if __name__ == "__main__":

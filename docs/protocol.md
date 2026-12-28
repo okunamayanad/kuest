@@ -66,7 +66,7 @@ the host activates the corresponding KWin window. No hover is treated as a
 focus event. Slot 0 is never raised by this path. Native Horizon spatial
 raise/focus must be tested, since Android does not guarantee it.
 
-## Optional USB audio v1
+## Optional USB audio v1 and Wi-Fi audio v2
 
 When the Quest hello includes `"audio_v1":true`, a USB session may include
 `audio_port` and `audio_token` in its welcome. The token is 32 random bytes
@@ -74,7 +74,7 @@ represented as 64 hexadecimal characters, scoped to the control session. It
 must not be sent or logged on an unauthenticated network. Old clients ignore
 these fields and get video/control only.
 
-The launcher maps TCP 19002 using ADB reverse. The audio server binds
+The launcher maps TCP 19002 using ADB reverse. The USB audio server binds
 127.0.0.1 only. An independent audio socket connects to that port through
 USB only, so audio cannot block the control/video writer. It begins with:
 
@@ -97,9 +97,17 @@ failure is independent of video and can reconnect with the current token.
 Audio devices and token disappear on session teardown. No default audio
 device is changed.
 
-This is not a LAN audio protocol as deployed today. Do not publish 19002,
-or send its token/PCM over a plaintext network. Wireless support needs the
-authenticated encrypted transport and its own negotiated audio endpoint.
+Wi-Fi clients advertise `"audio_v2":true` on the authenticated pinned TLS
+control session. The host offers a new random 32-byte audio token and a
+separate port (19004 by default) on the paired LAN address only. Clients
+connect using the same USB-provisioned certificate pin, including the TLS
+handshake, then send the same KUA1 handshake inside TLS. A non-USB audio
+listener cannot use plaintext. The TLS audio loop owns all OpenSSL I/O
+on one thread; PCM backpressure is bounded independently of video.
+USB clients keep the loopback v1 path. The desktop sink/source lease remains
+through USB/Wi-Fi handover and is released when the logical session ends;
+microphone permission changes may recreate the lease. Stale frames are
+discarded on reconnect. No default device settings are changed.
 
 # USB ↔ Wi-Fi handover
 
@@ -132,8 +140,7 @@ authenticated encrypted transport and its own negotiated audio endpoint.
   `{"type":"probe_ack"}`; probes never enter the desktop session. When the
   reverse mapping becomes available, the headset reconnects using USB.
 - The dock displays the current transport or reconnecting state.
-- This is video/control handover; a separate audio channel needs separate
-  authenticated encrypted negotiation before any LAN audio use. Initial
+- Audio v2 negotiates its own authenticated encrypted connection. Initial
   purely wireless setup and discovery are deferred. A future explicitly
   selected Tailscale IP can be an endpoint without coupling the protocol to
   Tailscale. Existing placement is retained during a brief handover; native

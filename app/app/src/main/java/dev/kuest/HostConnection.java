@@ -225,6 +225,7 @@ public final class HostConnection {
             hello.put("dock_regions", true);
             hello.put("focus_sync", true);
             if (usb) hello.put("audio_v1", true);
+            hello.put("audio_v2", true);
             hello.put("transport_switch", true);
             if (!sessionId.isEmpty()) hello.put("session", sessionId);
             if (!usb) hello.put("pair_token", saved.token);
@@ -285,9 +286,10 @@ public final class HostConnection {
                 outage = 0;
                 state(true, transport);
                 applyWelcome(next.welcome);
-                if ("USB".equals(transport))
+                if ("USB".equals(transport) || pairing != null)
                     audio.start(context, next.welcome.optInt("audio_port", 0),
-                        next.welcome.optString("audio_token", ""));
+                        next.welcome.optString("audio_token", ""),
+                        "USB".equals(transport) ? null : pairing);
                 if ("Wi-Fi".equals(transport))
                     preferUsb(next.socket);
                 readLoop(next.socket, next.input);

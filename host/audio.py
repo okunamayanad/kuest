@@ -1,4 +1,4 @@
-"""USB-only, authenticated, session-scoped PCM audio bridge.
+"""Authenticated USB or pinned TLS, session-scoped PCM audio bridge.
 
 PipeWire's Pulse-compatible pipe sink/source modules provide normal desktop
 devices. No default is selected and no physical microphone is opened on Linux.
@@ -11,6 +11,8 @@ import secrets
 import select
 import shutil
 import socket
+import ssl
+import time
 import subprocess
 import tempfile
 import threading
@@ -21,6 +23,7 @@ SPEAKER_BYTES = RATE * 2 * 2 // 50  # 20 ms, stereo signed 16-bit LE
 MIC_BYTES = RATE * 2 // 50          # 20 ms, mono signed 16-bit LE
 MAGIC = b"KUA1"
 TOKEN_BYTES = 32
+LAN_AUDIO_PORT = 19004
 ACK = b"\x06"
 
 
@@ -113,11 +116,49 @@ class PipeDevices:
         self.close()
 
 
+class DeviceLease:
+    """Keep desktop endpoints across authenticated transport reconnects."""
+    def __init__(self, factory=PipeDevices):
+        self.factory = factory
+        self.device = None
+        self.requested = None
+        self.lock = threading.Lock()
+
+    @contextlib.contextmanager
+    def __call__(self, microphone):
+        with self.lock:
+            if self.device is None or self.requested != microphone:
+                self._close()
+                self.device = self.factory(microphone).__enter__()
+                self.requested = microphone
+            # Discard stale playback from the transport outage.
+            for _ in range(32):
+                try:
+                    if not os.read(self.device.speaker_fd, SPEAKER_BYTES):
+                        break
+                except BlockingIOError:
+                    break
+            yield self.device
+
+    def _close(self):
+        if self.device is not None:
+            self.device.__exit__(None, None, None)
+            self.device = None
+        self.requested = None
+
+    def close(self):
+        with self.lock:
+            self._close()
+
+
 class AudioServer:
     """An independent connection; audio cannot block the control/video writer."""
-    def __init__(self, port, devices=PipeDevices):
+    def __init__(self, port, devices=PipeDevices, address="127.0.0.1", tls=None):
         self.token = secrets.token_bytes(TOKEN_BYTES)
-        self.listener = socket.create_server(("127.0.0.1", port), backlog=1)
+        self.tls = tls
+        if tls is None and address != "127.0.0.1":
+            raise ValueError("plaintext audio must be USB loopback")
+        self.listener = socket.create_server((address, port), backlog=1)
         self.listener.settimeout(.25)
         self.port = self.listener.getsockname()[1]
         self.devices = devices
@@ -127,20 +168,19 @@ class AudioServer:
         self.worker = threading.Thread(target=self.run, name="kuest-audio", daemon=True)
 
     @classmethod
-    def start(cls, port):
+    def start(cls, port, **kwargs):
         if port is None or not shutil.which("pactl"):
             return None
         try:
-            server = cls(port)
+            server = cls(port, **kwargs)
         except OSError:
-            log.warning("USB audio port unavailable; video remains enabled")
+            log.warning("Audio port unavailable; video remains enabled")
             return None
         server.worker.start()
         return server
 
     def offer(self):
-        # This capability must be sent only on the control session using the
-        # trusted ADB USB path. Never log the bearer token.
+        # Only sent over the authenticated USB/pinned TLS control session.
         return {"audio_port": self.port, "audio_token": self.token.hex()}
 
     @staticmethod
@@ -177,10 +217,18 @@ class AudioServer:
                     return
                 self.connection = conn
             try:
+                if self.tls is not None:
+                    with self.lock:
+                        if self.stopped.is_set():
+                            return
+                        conn.settimeout(3)
+                        conn = self.tls.wrap_socket(conn, server_side=True, do_handshake_on_connect=False)
+                        self.connection = conn
+                    conn.do_handshake()
                 self.serve(conn)
             except (OSError, EOFError, ValueError, subprocess.SubprocessError):
                 if not self.stopped.is_set():
-                    log.info("USB audio connection ended or unavailable")
+                    log.info("Audio connection ended or unavailable")
             finally:
                 with self.lock:
                     if self.connection is conn:
@@ -200,7 +248,10 @@ class AudioServer:
             microphone = devices.microphone
             conn.sendall(ACK + bytes([microphone]))
             conn.settimeout(.5)
-            log.info("USB audio connected (headset=%s, microphone=%s)", True, microphone)
+            log.info("%s audio connected (headset=%s, microphone=%s)",
+                     "Wi-Fi" if self.tls else "USB", True, microphone)
+            if self.tls is not None:
+                return self.tls_duplex(conn, devices, microphone)
             finished = threading.Event()
 
             def receive():
@@ -248,3 +299,60 @@ class AudioServer:
                 with contextlib.suppress(OSError):
                     conn.shutdown(socket.SHUT_RDWR)
                 receiver.join(2)
+
+    def tls_duplex(self, conn, devices, microphone):
+        """One thread owns OpenSSL I/O; bound pending PCM and handle SSL readiness."""
+        conn.setblocking(False)
+        pending = None
+        microphone_buffer = bytearray()
+        write_needs_read = read_needs_write = False
+        pending_since = 0
+        while not self.stopped.is_set():
+            buffered = bool(conn.pending())
+            readers = [conn]
+            if pending is None:
+                readers.append(devices.speaker_fd)
+            readable, writable, _ = select.select(
+                readers, [conn] if pending is not None or read_needs_write else [],
+                [], 0 if buffered else .025)
+            if pending is None and devices.speaker_fd in readable:
+                try:
+                    data = os.read(devices.speaker_fd, SPEAKER_BYTES)
+                except BlockingIOError:
+                    data = b""
+                if data:
+                    pending, pending_since = memoryview(data), time.monotonic()
+            if pending is not None:
+                if time.monotonic() - pending_since > 1:
+                    return
+                if not read_needs_write and ((write_needs_read and (conn in readable or buffered))
+                        or (not write_needs_read and conn in writable)):
+                    try:
+                        written = conn.send(pending)
+                        if written <= 0:
+                            return
+                        pending = pending[written:] if written < len(pending) else None
+                        write_needs_read = False
+                    except ssl.SSLWantReadError:
+                        write_needs_read = True
+                    except ssl.SSLWantWriteError:
+                        write_needs_read = False
+            if not write_needs_read and (conn in readable or buffered or
+                                        (read_needs_write and conn in writable)):
+                try:
+                    data = conn.recv(MIC_BYTES)
+                    if not data or not microphone:
+                        return
+                    read_needs_write = False
+                    microphone_buffer.extend(data)
+                    while len(microphone_buffer) >= MIC_BYTES:
+                        frame = bytes(microphone_buffer[:MIC_BYTES])
+                        del microphone_buffer[:MIC_BYTES]
+                        try:
+                            os.write(devices.mic_fd, frame)
+                        except BlockingIOError:
+                            pass
+                except ssl.SSLWantReadError:
+                    read_needs_write = False
+                except ssl.SSLWantWriteError:
+                    read_needs_write = True
