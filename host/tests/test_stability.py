@@ -81,3 +81,17 @@ class InhibitorTests(unittest.TestCase):
         first.UnInhibit.assert_not_called()
         second.UnInhibit.assert_called_once_with(19, timeout=3)
         bus.close.assert_called_once()
+
+class NativeCloseTests(SessionFixture):
+    def test_native_close_retries_after_rejection_without_lru(self):
+        app = self.open_window("one")
+        self.desktop.minimize.side_effect = [RuntimeError("KWin rejected minimize"), None]
+        with self.assertLogs("kuest", "WARNING"):
+            self.send(app, "minimize")
+        self.tick()
+        self.assertIs(self.session.by_id("one"), app)
+        self.assertEqual(self.desktop.minimize.call_count, 1)
+        self.clock.monotonic.return_value += 2.1
+        self.tick()
+        self.assertIsNone(self.session.by_id("one"))
+        self.assertEqual(self.desktop.minimize.call_count, 2)

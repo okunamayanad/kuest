@@ -84,6 +84,7 @@ class Slot:
     transport_retained: bool = False
     overlay_uuid: str = ""
     minimize_retry: float = 0
+    minimize_pending: bool = False
 
 
 class Session:
@@ -344,6 +345,7 @@ class Session:
             s.transport_retained = False
             self.start_video(s)
         elif kind == "minimize" and s.number:
+            s.minimize_pending = True
             self.drop(s, minimize=True, rapid_restore=True)
         elif kind == "focus":
             s.used = time.monotonic_ns()
@@ -485,6 +487,9 @@ class Session:
                 continue
             if not w or (s.number and w["minimized"]):
                 self.drop(s)
+                continue
+            if s.minimize_pending:
+                self.drop(s, minimize=True, rapid_restore=True)
                 continue
             if s.pending and now >= s.pending[0]:
                 self.release(s)

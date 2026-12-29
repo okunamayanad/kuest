@@ -11,6 +11,7 @@ import dbus
 import dbus.service
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
+from panel_journal import PanelJournal
 
 SERVICE = "org.kuest.Desktop"
 
@@ -84,6 +85,7 @@ class Desktop:
         self.plugin = "kuest_" + uuid.uuid4().hex
         self.sequence = 0
         self.panels = {}
+        self.panel_journal = PanelJournal()
         self.panel_heights = {}
         self.started = False
         self.input_observer_owned = False
@@ -105,6 +107,7 @@ class Desktop:
                 raise RuntimeError("KWin rejected session script")
             self.interface("org.kde.KWin", f"/Scripting/Script{index}", "org.kde.kwin.Script").run()
             self.snapshot()
+            self.recover_panel()
         except BaseException:
             self.shutdown()
             raise
@@ -185,6 +188,35 @@ class Desktop:
         """)
         return json.loads(raw)
 
+    def recover_panel(self):
+        """Restore only the recorded panel if it is stranded after a crash.
+
+        If the user moved it to another valid physical monitor, honor that
+        choice. Never edit Plasma configuration on disk or recreate a panel.
+        """
+        lease = self.panel_journal.load()
+        if lease is None:
+            return
+        state = self.snapshot()
+        names = [o["name"] for o in state["outputs"]
+                 if not o["name"].startswith("Virtual-kuest-")]
+        panel = lease["panel"]
+        result = self.plasma(f"""
+            var p=panelById({panel});
+            var physical={json.dumps(names)}.map(n => screenForConnector(n)).filter(n => n >= 0);
+            if (!p) print("gone");
+            else if (physical.indexOf(p.screen) >= 0) print("physical");
+            else print("stranded");
+        """)
+        if result in ("gone", "physical"):
+            self.panel_journal.clear(lease)
+        elif result == "stranded" and lease["original"] in names:
+            if self.move_panel(panel, lease["original"]):
+                self.panel_journal.clear(lease)
+                logging.info("Recovered Kuest panel %s to %s", panel, lease["original"])
+        else:
+            logging.warning("Previous Kuest panel lease unresolved; original connector unavailable")
+
     def assign(self, key, output):
         state = self.snapshot()
         window = next((w for w in state["windows"] if w["id"] == key), None)
@@ -197,6 +229,7 @@ class Desktop:
             for connector in connectors:
                 ids = self.task_panels(connector)
                 if ids:
+                    self.panel_journal.save(ids[0], connector, output)
                     self.panels[key] = ids[0], connector
                     self.move_panel(ids[0], output)
                     return
@@ -215,8 +248,10 @@ class Desktop:
             if not self.move_panel(panel, output):
                 ids = self.task_panels(original)
                 if ids:
-                    self.panels[key] = ids[0], original
-                    self.move_panel(ids[0], output)
+                    # If the previous containment was deleted, do not
+                    # silently overwrite its lease with a different panel.
+                    if ids[0] == panel:
+                        self.move_panel(panel, output)
         except (dbus.DBusException, RuntimeError, ValueError) as exc:
             logging.warning("Waiting for Plasma panel during restart: %s", exc)
 
@@ -236,8 +271,10 @@ class Desktop:
             panel, connector = self.panels[key]
             if not connector.startswith("Virtual-kuest-"):
                 try:
-                    self.move_panel(panel, connector)
-                except (dbus.DBusException, RuntimeError) as exc:
+                    if self.move_panel(panel, connector):
+                        self.panel_journal.clear(dict(panel=panel, original=connector,
+                                                      target="Virtual-kuest-0"))
+                except (dbus.DBusException, RuntimeError, OSError, ValueError) as exc:
                     logging.warning("Panel unavailable during shutdown: %s", exc)
             del self.panels[key]
         else:
