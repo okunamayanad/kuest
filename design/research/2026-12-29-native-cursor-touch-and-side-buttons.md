@@ -22,3 +22,10 @@ evidence: [reported, tested, confirmed, unknown]
 - [Android input API](https://developer.android.com/reference/android/view/MotionEvent)
 - [Android key API](https://developer.android.com/reference/android/view/KeyEvent)
 - [PipeWire cursor metadata](https://pipewire.pages.freedesktop.org/pipewire/structspa__meta__cursor.html)
+
+## Global drag test
+
+- **REPORTED:** Ordinary mouse drag in Kuest locks Horizon's native pointer to the source panel surface until release; the cursor does not re-target another panel. Baran reproduced this with Dolphin to Blender at 18:49.
+- **TESTED:** Debug probe used View.startDragAndDrop with DRAG_FLAG_GLOBAL, a dummy plain-text ClipData payload and native DragShadowBuilder; Baran confirmed visually that the shadow followed the pointer across independent native panels and drop worked at 18:52. No real PC file was transferred. Source: [probe](../../probe/quest-probe/app/src/main/java/dev/kuest/probe/PanelActivity.java), [Android drag-and-drop](https://developer.android.com/develop/ui/views/touch-and-input/drag-drop/concepts).
+- **CONFIRMED:** Installed KWin private headers expose SeatInterface::dragStarted, dragEnded, dragIcon and isDragPointer; DragAndDropIcon::surface/position and GraphicsBufferView allow an observer to inspect the supplied image when mappable. KWin effect API cursorImage() returns QImage+hotSpot. [Seat source](https://github.com/KDE/kwin/blob/master/src/wayland/seat.h). An observer loaded into KWin is required; actual loading and image capture remain untested.
+- **DECISION (Baran):** both real hand touch and remote hand pinch should be sent to PC as touch; physical mouse stays mouse. Use native global drag feedback, not Layout SDK. Preserve KWin's underlying actual drag payload and lifecycle, without copying files to Quest.
