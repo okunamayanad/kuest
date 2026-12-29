@@ -134,13 +134,22 @@ class Desktop:
         self.sequence += 1
         self.exchange.commands.put(json.dumps(dict(op=op, seq=self.sequence, **args)))
         GLib.idle_add(self.exchange.dispatch)
-        try:
-            response = self.exchange.results.get(timeout=4)
-        except queue.Empty:
-            raise TimeoutError("KWin failed to answer " + op) from None
-        if response["seq"] != self.sequence or "error" in response:
-            raise RuntimeError(str(response))
-        return response["data"]
+        # A timed-out minimize can still complete. Discard its delayed
+        # reply so it cannot poison all subsequent serialized requests.
+        deadline = time.monotonic() + 4
+        while True:
+            try:
+                response = self.exchange.results.get(timeout=max(0, deadline - time.monotonic()))
+            except queue.Empty:
+                raise TimeoutError("KWin failed to answer " + op) from None
+            seq = response["seq"]
+            if seq < self.sequence:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("KWin failed to answer " + op)
+                continue
+            if seq != self.sequence or "error" in response:
+                raise RuntimeError(str(response))
+            return response["data"]
 
     def snapshot(self):
         state = self.call("snapshot")

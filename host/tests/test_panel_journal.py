@@ -56,3 +56,16 @@ class PanelJournalTests(unittest.TestCase):
         d.move_panel.return_value=False
         d.recover_panel()
         self.assertIsNotNone(self.journal.load())
+
+class DesktopReplyTests(unittest.TestCase):
+    def test_late_minimize_response_does_not_poison_next_snapshot(self):
+        import queue
+        from unittest.mock import patch
+        d=Desktop()
+        d.sequence=1
+        d.exchange=Mock()
+        d.exchange.results=queue.Queue()
+        d.exchange.results.put(dict(seq=1,data=dict(minimized=False)))
+        d.exchange.results.put(dict(seq=2,data=dict(windows=[])))
+        with patch("desktop.GLib.idle_add"):
+            self.assertEqual(d.call("snapshot"),dict(windows=[]))
