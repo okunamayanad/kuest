@@ -47,7 +47,7 @@ public class StreamActivity
     private int fingerCount;
     private static NativeDrag nativeDrag;
     private long acceptedDrag;
-    private Runnable applyCursor;
+    private CursorUpdates<PointerIcon> cursorUpdates;
     private Bitmap lastCursorBitmap;
     private static final class NativeDrag {
         final long id;
@@ -153,6 +153,13 @@ public class StreamActivity
             }
         });
         setContentView(root);
+        cursorUpdates = new CursorUpdates<>(new CursorUpdates.Scheduler() {
+            public void post(Runnable task, long delayMs) { main.postDelayed(task, delayMs); }
+            public void cancel(Runnable task) { main.removeCallbacks(task); }
+        }, icon -> {
+            try { setNativePointer(icon); }
+            catch (RuntimeException ex) { Log.w(TAG, "native cursor rejected", ex); }
+        }, PointerIcon.getSystemIcon(this, PointerIcon.TYPE_DEFAULT));
     }
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -215,6 +222,7 @@ public class StreamActivity
     }
     @Override
     protected void onDestroy() {
+        if (cursorUpdates != null) cursorUpdates.clear();
         main.removeCallbacksAndMessages(null);
         releaseDecoder();
         HostConnection.get().unregister(streamId, this);
@@ -511,12 +519,8 @@ public class StreamActivity
             if(image==null) icon=PointerIcon.getSystemIcon(this,PointerIcon.TYPE_DEFAULT);
             else icon=PointerIcon.create(image,
                 Math.max(0,Math.min(image.getWidth()-1,hx)),Math.max(0,Math.min(image.getHeight()-1,hy)));
-            if(applyCursor!=null)main.removeCallbacks(applyCursor);
-            if(image!=null && lastCursorBitmap!=null && !image.sameAs(lastCursorBitmap)){
-                setNativePointer(PointerIcon.getSystemIcon(this,PointerIcon.TYPE_DEFAULT));
-                applyCursor=()->setNativePointer(icon);
-                main.postDelayed(applyCursor,40);
-            } else setNativePointer(icon);
+            if (cursorUpdates != null) cursorUpdates.update(icon, image != null,
+                image != null && lastCursorBitmap != null && !image.sameAs(lastCursorBitmap));
             lastCursorBitmap=image;
         } catch (RuntimeException ex) { Log.w(TAG,"native cursor rejected",ex); }
     }
@@ -675,6 +679,10 @@ public class StreamActivity
     @Override
     public void onSlotOpen(int slot, int gen, String title) {
         if (slot == streamId && gen != 0) {
+            if (generation != gen) {
+                if (cursorUpdates != null) cursorUpdates.clear();
+                lastCursorBitmap = null;
+            }
             generation = gen;
             pendingFocusSequence = 0;
             sentReady = false;
@@ -704,6 +712,10 @@ public class StreamActivity
         // Keep native activities (and their Horizon positions) through brief
         // USB/Wi-Fi interruptions. The host's manifest reconciles stale slots.
         sentReady = false;
+        if (!connected && cursorUpdates != null) {
+            cursorUpdates.clear();
+            lastCursorBitmap = null;
+        }
         releaseDecoder();
         pressedButton = 0;
         fingerCount = 0;

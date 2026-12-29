@@ -85,6 +85,7 @@ class Slot:
     overlay_uuid: str = ""
     minimize_retry: float = 0
     minimize_pending: bool = False
+    cursor_packet: bytes | None = None
 
 
 class Session:
@@ -200,6 +201,7 @@ class Session:
         if self.drag and self.drag["slot"] == s.number:
             self.cancel_native_drag()
         self.native_cursor_cache.pop(s.number, None)
+        s.cursor_packet = None
         self.stop_video(s)
         self.outputs.release_buttons()
         self.outputs.release_keys()
@@ -252,7 +254,7 @@ class Session:
                 self.finish_native_drag()
                 continue
             slot = next((s for s in self.slots.values() if s.name == state.get("output")), None)
-            if slot is None or not slot.ready:
+            if slot is None or (not slot.ready and kind != "cursor"):
                 continue
             try:
                 payload = base64.b64decode(state.get("png", ""), validate=True)
@@ -261,7 +263,8 @@ class Session:
                 if kind == "cursor":
                     packet = encode_input_image("cursor", slot.number, slot.generation, payload,
                                                 hotX=state.get("hotX",0), hotY=state.get("hotY",0))
-                    if self.native_cursor_cache.get(slot.number) != packet:
+                    slot.cursor_packet = packet
+                    if slot.ready and self.native_cursor_cache.get(slot.number) != packet:
                         self.native_cursor_cache[slot.number] = packet
                         self.link.frame(packet)
                 elif kind == "drag_start":
@@ -343,6 +346,11 @@ class Session:
                 self.stop_video(s)
             s.ready = True
             s.transport_retained = False
+            if s.cursor_packet is not None:
+                # A cursor received before the native surface was ready, or
+                # retained across a reconnect, must not be lost forever.
+                self.native_cursor_cache[s.number] = s.cursor_packet
+                self.link.frame(s.cursor_packet)
             self.start_video(s)
         elif kind == "minimize" and s.number:
             s.minimize_pending = True
@@ -473,6 +481,8 @@ class Session:
                 dock.ready = False
                 self.generations += 1
                 dock.generation = self.generations
+                dock.cursor_packet = None
+                self.native_cursor_cache.pop(0, None)
                 dock.announced = time.monotonic()
                 dock.title = "KDE"
                 self.link.control("slot_open", slot=0, generation=dock.generation, title=dock.title)
