@@ -1,0 +1,24 @@
+---
+type: research
+date: "2026-12-29"
+tags: [quest, input, cursor]
+evidence: [reported, tested, confirmed, unknown]
+---
+# Native cursor, touch and mouse side buttons
+
+**Date:** 2026-12-29
+
+## Findings
+
+- **REPORTED:** Baran tested the original probe on Quest 3 with his Bluetooth mouse: text, hand/pointer and default cursor appeared; other system icons appeared to fall back to default. The cycle ran only while moving because the probe changes icons in HOVER_MOVE. Source: [probe source](../../probe/quest-probe/app/src/main/java/dev/kuest/probe/InputLogger.java), Baran's 18:36 report.
+- **TESTED:** A debug probe with a 48x48 magenta circle/cyan cross and centered hotspot was built and installed on real Quest 3. Baran visually confirmed the bitmap at 18:41. [PointerIcon.create](https://developer.android.com/reference/android/view/PointerIcon). Real PC bitmap transport, animated cursors and bitmap limits remain **UNKNOWN**.
+- **TESTED:** Real probe logcat during Baran's side-button test showed alternating press/release Android KeyEvents 4 (BACK) and 125 (FORWARD), SOURCE_MOUSE, MX Master 4 Mouse. Source: real Quest log at 18:41:48–50, [Android KeyEvent](https://developer.android.com/reference/android/view/KeyEvent).
+- **CONFIRMED:** [StreamActivity](../../app/app/src/main/java/dev/kuest/StreamActivity.java) maps only primary/secondary/tertiary pointer buttons; [host input](../../host/outputs.py) allows only Linux buttons 272–274. Explicit source-aware side-button forwarding is needed; Chrome validation pending.
+- **CONFIRMED:** KWin fake input bindings expose touch_down, touch_motion, touch_up, touch_cancel and touch_frame; [host input](../../host/input.c) does not dispatch them. [Android MotionEvent](https://developer.android.com/reference/android/view/MotionEvent) exposes tool type and pointer IDs. Real hand-touch source and end-to-end gestures remain **UNKNOWN**.
+- **CONFIRMED:** Capture supports cursor metadata but current per-window capture requests hidden cursor. [PipeWire cursor metadata](https://pipewire.pages.freedesktop.org/pipewire/structspa__meta__cursor.html) carries position/bitmap/hotspot. Real PC cursor transport remains **UNKNOWN** until integrated and tested.
+
+## Sources
+- [Native Android cursor API](https://developer.android.com/reference/android/view/PointerIcon)
+- [Android input API](https://developer.android.com/reference/android/view/MotionEvent)
+- [Android key API](https://developer.android.com/reference/android/view/KeyEvent)
+- [PipeWire cursor metadata](https://pipewire.pages.freedesktop.org/pipewire/structspa__meta__cursor.html)
