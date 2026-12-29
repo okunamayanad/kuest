@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "kuest_input_observer",
+        "Name": "Kuest passive native input observer",
+        "Description": "Observe cursor and actual drag lifecycle on Kuest outputs",
+        "EnabledByDefault": false,
+        "Version": "0.1",
+        "License": "GPL-2.0-or-later"
+    }
+}

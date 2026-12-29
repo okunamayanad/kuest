@@ -190,11 +190,28 @@ async function errorsAreReturnedThroughExchangeWithoutMutation() {
     assert.strictEqual(app.output, physical, "a rejected assignment leaves the window untouched");
 }
 
+async function spectacleSelectionStaysOnOriginalOutput() {
+    const physical=output("DP-1",0,0,1920,1080);
+    const virtual=output("Virtual-kuest-1",3000,0,1200,800);
+    const app=windowObject("app",{output:virtual});
+    const props={resourceClass:"org.kde.spectacle",tag:"region-editor",fullScreen:true};
+    const a=windowObject("selection",{...props,output:virtual});
+    const b=windowObject("physical-selection",{...props,output:physical});
+    const result=windowObject("result",{resourceClass:"org.kde.spectacle",output:physical});
+    const h=harness({windows:[app,a,b,result],outputs:[physical,virtual]});
+    h.queue({seq:1,op:"snapshot"},{seq:2,op:"focus_capture",id:"selection"});
+    h.start(); await h.wait();
+    assert.deepStrictEqual(h.exchanges[1].data.windows.map(w=>w.id).sort(),["app","result"]);
+    assert.deepStrictEqual(h.exchanges[1].data.capture_overlays.map(w=>w.id),["selection"]);
+    assert.strictEqual(h.exchanges[2].data.focused,true);
+    assert.strictEqual(b.output,physical);
+}
 (async () => {
     await lifecycleThroughExchange();
     await repairAfterMissedOutputSignal();
     await snapshotFiltersWindowsAndFindsPopups();
     await runnerIsOnlyARealDockPopup();
+    await spectacleSelectionStaysOnOriginalOutput();
     await errorsAreReturnedThroughExchangeWithoutMutation();
     console.log("kwin kuest DBus Exchange tests passed");
 })().catch(error => {

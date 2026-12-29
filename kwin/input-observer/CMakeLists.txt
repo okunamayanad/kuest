@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.24)
+project(KuestInputObserver LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_AUTOMOC ON)
+list(APPEND CMAKE_AUTOMOC_MACRO_NAMES KWIN_EFFECT_FACTORY_ENABLED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui DBus Widgets)
+find_package(KWin REQUIRED)
+add_library(kuest_input_observer MODULE observer.cpp)
+target_link_libraries(kuest_input_observer PRIVATE KWin::kwin Qt6::Core Qt6::Gui Qt6::DBus)
+set_target_properties(kuest_input_observer PROPERTIES PREFIX "")
+
+target_include_directories(kuest_input_observer PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat")

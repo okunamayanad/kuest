@@ -228,12 +228,14 @@ def serve(peer, args, stopping, admissions):
         stack.callback(cleanup.finish)
         desktop.start()
         stack.callback(desktop.close)
+        native_input = peer.hello.get("native_input") is True and desktop.start_input_observer()
+        log.info("Native input observer active=%s",native_input)
         outputs = Outputs(desktop, cleanup)
         stack.callback(outputs.close)
         session = Session(desktop, outputs, link, Capture, limit=args.limit,
                           pids=args.pid, bitrate=args.bitrate,
                           dock_regions=peer.hello.get("dock_regions") is True,
-                          focus_sync=peer.hello.get("focus_sync") is True)
+                          focus_sync=peer.hello.get("focus_sync") is True, native_input=native_input, minimize_initial=not args.pid)
         stack.callback(session.close)
         disconnected_at = None
         next_scan = next_ping = 0
@@ -272,6 +274,7 @@ def serve(peer, args, stopping, admissions):
                 if disconnected_at is not None:
                     stopping.wait(.025)
                     continue
+                session.process_native_input()
                 if now >= next_ping:
                     link.control("ping")
                     next_ping = now + 1

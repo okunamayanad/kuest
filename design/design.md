@@ -32,7 +32,11 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
 - **Headset on/off without relaunching apps.** Windows move between the monitors and the Quest.
 
 ### Windows
-- **Headset on:** **every new window goes to the Quest.** This includes dialogs and links that open a browser.
+- **Headset on:** minimize the applications that were already open; start
+  with the dock only. Restoring one from the dock or creating a new app
+  window opens it in the Quest. New dialogs and browser windows are
+  streamed normally. A scoped diagnostic (--pid) leaves unrelated
+  existing windows unchanged.
 - **Headset off:** windows go back to the physical monitors.
 - **Window limit:** Horizon allows 12 windows **in total, shared by every app.** At the limit it **refuses** new windows and shows a notification; it doesn't close old ones (we tested this ourselves, see [research](research/2026-11-13-horizon-os-windows-and-input.md)).
   - **1 window is the kuest dock.** That leaves up to **11 app windows.**
@@ -60,6 +64,7 @@ Each Linux app window shows up as **its own native Meta Quest 3 window**.
   - tiling entries in `kwinrc`
 
 ### Capture
+- Spectacle region editors stay on their original outputs. Temporarily capture the existing virtual output; restore the app stream after completion/cancel. Physical editor is ignored and result windows stay ordinary.
 - For app windows we use **KWin's per-window capture directly** (`zkde_screencast_unstable_v1.stream_window`), **not** the screen-share portal. That means **no "pick a window" popup.**
 - Popup menus are included in their window's capture. Dialogs are separate windows.
 

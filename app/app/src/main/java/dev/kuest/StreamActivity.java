@@ -3,6 +3,14 @@ package dev.kuest;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Point;
+import android.content.ClipData;
+import android.view.DragEvent;
+import android.view.PointerIcon;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.ColorDrawable;
 import android.media.MediaCodec;
@@ -36,6 +44,17 @@ public class StreamActivity
     private int generation;
     private boolean dock, active, hostClosed, sentReady, firstFrame;
     private int pressedButton;
+    private int fingerCount;
+    private static NativeDrag nativeDrag;
+    private long acceptedDrag;
+    private Runnable applyCursor;
+    private Bitmap lastCursorBitmap;
+    private static final class NativeDrag {
+        final long id;
+        final StreamActivity source;
+        boolean dropped;
+        NativeDrag(long id, StreamActivity source) { this.id=id; this.source=source; }
+    }
     private long pendingFocusSequence, pendingFocusUntil;
     private AspectSurfaceView surfaceView;
     private View video;
@@ -125,6 +144,7 @@ public class StreamActivity
             root.addView(transportBadge, badge);
         }
         video.setOnTouchListener((v, e) -> handleTouch(e));
+        root.setOnDragListener((v,e)->handleNativeDrag(e));
         video.setOnGenericMotionListener((v, e) -> handleGenericMotion(e));
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (!dock) {
@@ -184,6 +204,7 @@ public class StreamActivity
 
     @Override
     protected void onStop() {
+        if (nativeDrag != null && nativeDrag.source == this) finishDragLocally(true);
         HostConnection.get().releaseKeys(streamId, generation);
         HostConnection.get().releaseSideButtons(streamId, generation);
         HostConnection.get().touch(streamId, generation, "cancel", 0, 0, 0);
@@ -403,6 +424,9 @@ public class StreamActivity
     }
 
     private boolean handleTouch(MotionEvent e) {
+        // Android cancels its implicit pointer grab when starting a native
+        // drag; KWin's original contact remains down until the actual drop.
+        if (nativeDrag != null && nativeDrag.source == this) return true;
         if (e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)
                 && e.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER)
             return handleFinger(e);
@@ -430,6 +454,11 @@ public class StreamActivity
     }
     private boolean handleFinger(MotionEvent e) {
         int action = e.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN)
+            fingerCount=e.getPointerCount();
+        else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP)
+            fingerCount=Math.max(0,e.getPointerCount()-1);
+        else if (action == MotionEvent.ACTION_CANCEL) fingerCount=0;
         if (action == MotionEvent.ACTION_CANCEL) {
             HostConnection.get().touch(streamId, generation, "cancel", 0, 0, 0);
             return true;
@@ -450,6 +479,7 @@ public class StreamActivity
         HostConnection.get().touch(streamId, generation, kind, e.getPointerId(index),p[0],p[1]);
     }
     private boolean handleGenericMotion(MotionEvent e) {
+        if (nativeDrag != null) return true;
         if (e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)
                 && e.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER)
             return true;
@@ -472,6 +502,118 @@ public class StreamActivity
             return true;
         }
         return false;
+    }
+    @Override public void onHostCursor(int slot,int gen,byte[] png,float hx,float hy) {
+        if (slot!=streamId || gen!=generation || video==null) return;
+        try {
+            Bitmap image=png.length==0?null:BitmapFactory.decodeByteArray(png,0,png.length);
+            PointerIcon icon;
+            if(image==null) icon=PointerIcon.getSystemIcon(this,PointerIcon.TYPE_DEFAULT);
+            else icon=PointerIcon.create(image,
+                Math.max(0,Math.min(image.getWidth()-1,hx)),Math.max(0,Math.min(image.getHeight()-1,hy)));
+            if(applyCursor!=null)main.removeCallbacks(applyCursor);
+            if(image!=null && lastCursorBitmap!=null && !image.sameAs(lastCursorBitmap)){
+                setNativePointer(PointerIcon.getSystemIcon(this,PointerIcon.TYPE_DEFAULT));
+                applyCursor=()->setNativePointer(icon);
+                main.postDelayed(applyCursor,40);
+            } else setNativePointer(icon);
+            lastCursorBitmap=image;
+        } catch (RuntimeException ex) { Log.w(TAG,"native cursor rejected",ex); }
+    }
+
+    private void setNativePointer(PointerIcon icon) {
+        if(video==null)return;
+        video.setPointerIcon(icon); root.setPointerIcon(icon);
+        getWindow().getDecorView().setPointerIcon(icon);
+    }
+
+    @Override public void onHostDragStart(int slot,int gen,long drag,byte[] png,float ox,float oy) {
+        if(slot!=streamId || gen!=generation || drag<=0 || video==null || nativeDrag!=null
+                || (pressedButton==0 && fingerCount==0)) {
+            HostConnection.get().dragEvent(streamId,generation,drag,"start_failed",0,0);
+            return;
+        }
+        NativeDrag token=new NativeDrag(drag,this);
+        nativeDrag=token;
+        boolean ok=false;
+        try {
+            Bitmap image=png.length==0?null:BitmapFactory.decodeByteArray(png,0,png.length);
+            View.DragShadowBuilder shadow=new NativeShadow(video,image,ox,oy);
+            // Dummy local payload is only for Horizon hit testing. The
+            // actual application data never leaves the PC's KWin drag.
+            ok=video.startDragAndDrop(ClipData.newPlainText("kuest-native-drag",Long.toString(drag)),
+                shadow,token,View.DRAG_FLAG_GLOBAL);
+        } catch (RuntimeException ex) { Log.w(TAG,"native drag unavailable",ex); }
+        Log.i(TAG,"native drag start id="+drag+" result="+ok);
+        if(!ok) finishDragLocally(true);
+    }
+
+    private static final class NativeShadow extends View.DragShadowBuilder {
+        final Bitmap image;
+        final int x,y,w,h,hx,hy;
+        final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        NativeShadow(View v,Bitmap image,float ox,float oy) {
+            super(v);
+            this.image=image;
+            int iw=image==null?36:image.getWidth(), ih=image==null?36:image.getHeight();
+            int dx=Math.max(-1024,Math.min(1024,Math.round(ox)));
+            int dy=Math.max(-1024,Math.min(1024,Math.round(oy)));
+            hx=Math.max(0,-dx);hy=Math.max(0,-dy);
+            x=hx+dx;y=hy+dy;w=Math.max(hx+1,x+iw);h=Math.max(hy+1,y+ih);
+        }
+        @Override public void onProvideShadowMetrics(Point size,Point touch) {
+            size.set(w,h);touch.set(hx,hy);
+        }
+        @Override public void onDrawShadow(Canvas canvas) {
+            if(image!=null)canvas.drawBitmap(image,x,y,paint);
+            else {paint.setColor(0xdddddddd); canvas.drawRoundRect(x,y,x+36,y+36,6,6,paint);}
+        }
+    }
+    private boolean handleNativeDrag(DragEvent event) {
+        NativeDrag token=nativeDrag;
+        if(token==null) return false;
+        int action=event.getAction();
+        if(action==DragEvent.ACTION_DRAG_STARTED) {
+            if(event.getLocalState()!=token && (event.getClipDescription()==null ||
+                    !"kuest-native-drag".contentEquals(event.getClipDescription().getLabel())))return false;
+            acceptedDrag=token.id;return true;
+        }
+        if(acceptedDrag!=token.id) return false;
+        if(action==DragEvent.ACTION_DRAG_LOCATION
+                || action==DragEvent.ACTION_DROP) {
+            float[] p=normalized(event.getX()-video.getLeft(),event.getY()-video.getTop());
+            boolean drop=action==DragEvent.ACTION_DROP;
+            if(drop)token.dropped=true;
+            HostConnection.get().dragEvent(streamId,generation,token.id,drop?"drop":"move",p[0],p[1]);
+            return true;
+        }
+        if(action==DragEvent.ACTION_DRAG_ENDED) {
+            acceptedDrag=0;
+            if(token.source==this)finishDragLocally(!token.dropped);
+        }
+        return true;
+    }
+    private void finishDragLocally(boolean cancelHost) {
+        NativeDrag token=nativeDrag;
+        if(token==null || token.source!=this) return;
+        nativeDrag=null;
+        pressedButton=0;fingerCount=0;
+        if(cancelHost)HostConnection.get().dragEvent(streamId,generation,token.id,"cancel",0,0);
+    }
+    @Override public void onHostDragIcon(int slot,int gen,long drag,byte[] png,float ox,float oy) {
+        if(slot!=streamId || gen!=generation || nativeDrag==null || nativeDrag.source!=this
+                || nativeDrag.id!=drag || png.length==0)return;
+        try {
+            Bitmap image=BitmapFactory.decodeByteArray(png,0,png.length);
+            if(image!=null)video.updateDragShadow(new NativeShadow(video,image,ox,oy));
+        } catch(RuntimeException ex){Log.w(TAG,"drag icon update rejected",ex);}
+    }
+    @Override public void onHostDragEnd(int slot,int gen,long drag) {
+        if(slot==streamId && gen==generation && nativeDrag!=null && nativeDrag.source==this
+                && nativeDrag.id==drag){
+            finishDragLocally(false);
+            try { video.cancelDragAndDrop(); } catch(RuntimeException ignored){}
+        }
     }
     private int linuxButton(int state, int action) {
         if ((state & MotionEvent.BUTTON_PRIMARY) != 0 || action == MotionEvent.BUTTON_PRIMARY)
@@ -564,6 +706,11 @@ public class StreamActivity
         sentReady = false;
         releaseDecoder();
         pressedButton = 0;
+        fingerCount = 0;
+        if(nativeDrag!=null && nativeDrag.source==this) {
+            finishDragLocally(false);
+            try { video.cancelDragAndDrop(); } catch(RuntimeException ignored){}
+        }
         if (dock && transportBadge != null) {
             transportBadge.setText(connected ? message : "...");
             transportBadge.setContentDescription(connected ? "Kuest " + message : "Kuest reconnecting");

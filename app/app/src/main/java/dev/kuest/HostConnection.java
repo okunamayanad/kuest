@@ -36,6 +36,10 @@ public final class HostConnection {
         void onSlotClose(int slot, int generation);
         void onHostOff();
         default void onHostFocus(int slot, int generation, long sequence) {}
+        default void onHostCursor(int slot, int generation, byte[] png, float hx, float hy) {}
+        default void onHostDragStart(int slot, int generation, long drag, byte[] png, float ox, float oy) {}
+        default void onHostDragEnd(int slot, int generation, long drag) {}
+        default void onHostDragIcon(int slot, int generation, long drag, byte[] png, float ox, float oy) {}
         void onConnectionState(boolean connected, String message);
     }
     private static final String TAG = "KUEST";
@@ -163,6 +167,12 @@ public final class HostConnection {
         }
         sendJson(o.toString());
     }
+    public void dragEvent(int slot,int generation,long drag,String kind,float x,float y) {
+        JSONObject o=base("drag",slot,generation);
+        try { o.put("drag",drag); o.put("kind",kind); o.put("x",x); o.put("y",y); }
+        catch (Exception ignored) {}
+        sendJson(o.toString());
+    }
     public void mouseSide(int slot, int generation, int button, boolean down) {
         JSONObject o = base("mouse_side", slot, generation);
         try { o.put("button", button); o.put("down", down); } catch (Exception ignored) {}
@@ -238,6 +248,7 @@ public final class HostConnection {
             hello.put("version", 1);
             hello.put("dock_regions", true);
             hello.put("focus_sync", true);
+            hello.put("native_input",true);
             if (usb) hello.put("audio_v1", true);
             hello.put("audio_v2", true);
             hello.put("transport_switch", true);
@@ -483,6 +494,11 @@ public final class HostConnection {
                         current.onHostFocus(slot, gen, seq);
                 });
             }
+        } else if ("drag_end".equals(type)) {
+            int slot=o.optInt("slot",-1), gen=o.optInt("generation",0);
+            long drag=o.optLong("drag",0);
+            Listener l=listeners.get(slot);
+            if(l!=null) main.post(()->l.onHostDragEnd(slot,gen,drag));
         } else if ("off".equals(type)) {
             hostOff = true;
             wanted = false;
@@ -512,7 +528,20 @@ public final class HostConnection {
         try {
             JSONObject o = new JSONObject(new String(hb, StandardCharsets.UTF_8));
             int slot = o.optInt("slot", -1), gen = o.optInt("generation", 0);
-            if (valid(slot))
+            String record=o.optString("record","");
+            if (valid(slot) && ("cursor".equals(record) || "drag_start".equals(record) || "drag_icon".equals(record))) {
+                Listener l=listeners.get(slot);
+                long epoch=connectionEpoch;
+                if (l!=null && payload.length <= 1024*1024) main.post(()->{
+                    if(epoch!=connectionEpoch || listeners.get(slot)!=l)return;
+                    if("cursor".equals(record)) l.onHostCursor(slot,gen,payload,
+                        (float)o.optDouble("hotX",0),(float)o.optDouble("hotY",0));
+                    else if("drag_icon".equals(record)) l.onHostDragIcon(slot,gen,o.optLong("drag",0),payload,
+                        (float)o.optDouble("offsetX",0),(float)o.optDouble("offsetY",0));
+                    else l.onHostDragStart(slot,gen,o.optLong("drag",0),payload,
+                        (float)o.optDouble("offsetX",0),(float)o.optDouble("offsetY",0));
+                });
+            } else if (valid(slot))
                 deliver(slot, gen, o.optInt("width", 1280), o.optInt("height", 800),
                     o.optLong("pts_us", System.nanoTime() / 1000), payload, connectionEpoch,
                     slot == 0 ? DockView.parseRegions(o.optJSONArray("regions")) : null);

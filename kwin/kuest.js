@@ -13,6 +13,11 @@
         return /^(org\.kde\.)?krunner(?:\.desktop)?$/i.test(String(w.resourceClass)) ||
                /^(org\.kde\.)?krunner(?:\.desktop)?$/i.test(String(w.desktopFileName));
     }
+    function captureOverlay(w) {
+        const app = /^(org[.]kde[.])?spectacle([.]desktop)?$/i;
+        return String(w.tag || "") === "region-editor" &&
+            (app.test(String(w.resourceClass)) || app.test(String(w.desktopFileName)));
+    }
     function rect(g) {
         return {x: g.x, y: g.y, width: g.width, height: g.height};
     }
@@ -28,12 +33,15 @@
         return g;
     }
     function snapshot() {
-        const windows = [], popups = [];
+        const windows = [], popups = [], captureOverlays = [];
         for (const w of workspace.windowList()) {
             if (w.deleted || !w.output) continue;
             // KRunner is a native layer-shell popup even when KWin reports
             // a normal window type. Never allocate it a separate Quest slot.
-            if (runner(w)) {
+            if (captureOverlay(w)) {
+                if (!w.minimized && name(w.output).startsWith("Virtual-kuest-"))
+                    captureOverlays.push(describe(w));
+            } else if (runner(w)) {
                 if (!w.minimized && w.output.name === "Virtual-kuest-0")
                     popups.push(describe(w));
             } else if (panel(w) || ((w.normalWindow || w.dialog) && !w.specialWindow &&
@@ -49,7 +57,7 @@
             g.name = name(o);
             return g;
         });
-        return {windows: windows, outputs: outputs, popups: popups};
+        return {windows: windows, outputs: outputs, popups: popups, capture_overlays:captureOverlays};
     }
     function move(w, o, g) {
         // Never pass a missing or retained output QObject to sendClientToScreen.
@@ -97,6 +105,12 @@
         if (!w) return {gone:true};
         if (panel(w)) throw new Error("Panel placement belongs to Plasma");
         if (c.op === "minimize") { w.minimized = true; return {minimized: w.minimized}; }
+        if (c.op === "focus_capture") {
+            if (!captureOverlay(w) || w.minimized || !name(w.output).startsWith("Virtual-kuest-"))
+                return {focused:false};
+            workspace.activeWindow = w;
+            return {focused:!!w.active};
+        }
         if (c.op === "focus") {
             // Native focus only; a pointer crossing a panel is not activation.
             if (w.minimized || !assignments[c.id]) return {focused:false};

@@ -21,6 +21,9 @@ class Exchange(dbus.service.Object):
         self.commands = queue.Queue()
         self.results = queue.Queue()
         self.pending = None
+        self.input_lock = threading.Lock()
+        self.input_cursor = {}
+        self.input_drag = queue.Queue(maxsize=32)
 
     @dbus.service.method(SERVICE, in_signature="s", out_signature="s",
                          async_callbacks=("reply", "fail"), sender_keyword="sender")
@@ -33,6 +36,35 @@ class Exchange(dbus.service.Object):
             self.results.put(response)
         self.pending = reply
         self.dispatch()
+
+    @dbus.service.method(SERVICE, in_signature="s", out_signature="", sender_keyword="sender")
+    def InputState(self, value, sender=None):
+        if sender != self.kwin or len(value) > 1500000:
+            return
+        try:
+            state = json.loads(value)
+            kind = state.get("kind")
+            if kind == "cursor":
+                output = state.get("output")
+                if isinstance(output, str) and output.startswith("Virtual-kuest-"):
+                    with self.input_lock:
+                        self.input_cursor[output] = state
+            elif kind in ("drag_start", "drag_end", "drag_icon"):
+                self.input_drag.put_nowait(state)
+        except (ValueError, TypeError, AttributeError, queue.Full):
+            logging.warning("KWin native input state rejected")
+
+    def take_input_states(self):
+        with self.input_lock:
+            cursors = list(self.input_cursor.values())
+            self.input_cursor.clear()
+        events = []
+        while True:
+            try:
+                events.append(self.input_drag.get_nowait())
+            except queue.Empty:
+                break
+        return events + cursors
 
     def dispatch(self):
         if self.pending and not self.commands.empty():
@@ -54,6 +86,7 @@ class Desktop:
         self.panels = {}
         self.panel_heights = {}
         self.started = False
+        self.input_observer_owned = False
 
     def start(self):
         self.bus = dbus.SessionBus(private=True, mainloop=DBusGMainLoop())
@@ -75,6 +108,21 @@ class Desktop:
         except BaseException:
             self.shutdown()
             raise
+
+    def start_input_observer(self):
+        try:
+            effects = self.interface("org.kde.KWin", "/Effects", "org.kde.kwin.Effects")
+            name = "kuest_input_observer"
+            if effects.isEffectLoaded(name):
+                return True
+            self.input_observer_owned = bool(effects.loadEffect(name))
+            return self.input_observer_owned
+        except dbus.DBusException as exc:
+            logging.warning("Native input observer unavailable: %s", exc)
+            return False
+
+    def take_input_states(self):
+        return self.exchange.take_input_states()
 
     def interface(self, service, path, iface):
         return dbus.Interface(self.bus.get_object(service, path, introspect=False), iface)
@@ -170,6 +218,9 @@ class Desktop:
     def focus(self, key):
         return self.call("focus", id=key).get("focused", False)
 
+    def focus_capture(self, key):
+        return self.call("focus_capture",id=key).get("focused",False)
+
     def minimize(self, key):
         result = self.call("minimize", id=key)
         if result.get("minimized") is False:
@@ -188,6 +239,12 @@ class Desktop:
             self.call("release", id=key)
 
     def shutdown(self):
+        if self.input_observer_owned:
+            try:
+                self.interface("org.kde.KWin", "/Effects", "org.kde.kwin.Effects").unloadEffect("kuest_input_observer")
+            except dbus.DBusException:
+                pass
+            self.input_observer_owned = False
         GLib.source_remove(self.timer)
         try:
             self.scripting.unloadScript(self.plugin)
