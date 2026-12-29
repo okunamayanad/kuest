@@ -179,6 +179,7 @@ class Session:
         self.stop_video(s)
         self.outputs.release_buttons()
         self.outputs.release_keys()
+        self.outputs.release_touches()
         try:
             self.desktop.release(s.owner)
         finally:
@@ -248,6 +249,20 @@ class Session:
                 self.outputs.key(msg, dock.rect if dock and dock.ready and dock.full_dock else None)
         elif kind == "keys_release":
             self.outputs.release_keys()
+        elif kind == "side_buttons_release":
+            self.outputs.release_side_buttons()
+        elif kind == "mouse_side" and s.ready:
+            if msg.get("down") is False or self.focused == s.uuid or self.dock_popup_active:
+                self.outputs.mouse_side(msg)
+        elif kind == "touch" and s.ready and s.rect:
+            if s.regions is not None and msg.get("kind") == "down":
+                u, v = msg.get("x"), msg.get("y")
+                if not (type(u) in (int, float) and type(v) in (int, float)
+                        and any(l <= u < r and t <= v < b for l,t,r,b in s.regions)):
+                    return
+            if msg.get("kind") == "down":
+                s.used = time.monotonic_ns()
+            self.outputs.touch(s.number, s.rect, msg)
         elif kind == "input" and s.rect:
             if s.regions is not None and msg["kind"] in ("down", "scroll"):
                 # A press outside an open menu dismisses the Plasma grab.
@@ -384,6 +399,7 @@ class Session:
         """Pause video and release input without tearing down the leased outputs."""
         self.outputs.release_buttons()
         self.outputs.release_keys()
+        self.outputs.release_touches()
         streams = []
         for s in self.slots.values():
             if s.capture is not None:

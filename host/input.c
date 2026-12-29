@@ -51,6 +51,16 @@ int main(void) {
         else if (sscanf(line, "key %u %u", &id, &state) == 2 &&
                  org_kde_kwin_fake_input_get_version(fake) >= 4 && id <= KEY_MAX && state <= 1)
             org_kde_kwin_fake_input_keyboard_key(fake, id, state);
+        else if (sscanf(line, "touch_down %u %lf %lf", &id, &a, &b) == 3)
+            org_kde_kwin_fake_input_touch_down(fake, id, wl_fixed_from_double(a), wl_fixed_from_double(b));
+        else if (sscanf(line, "touch_motion %u %lf %lf", &id, &a, &b) == 3)
+            org_kde_kwin_fake_input_touch_motion(fake, id, wl_fixed_from_double(a), wl_fixed_from_double(b));
+        else if (sscanf(line, "touch_up %u", &id) == 1)
+            org_kde_kwin_fake_input_touch_up(fake, id);
+        else if (!strcmp(line, "touch_cancel\n"))
+            org_kde_kwin_fake_input_touch_cancel(fake);
+        else if (!strcmp(line, "touch_frame\n"))
+            org_kde_kwin_fake_input_touch_frame(fake);
         else if (sscanf(line, "axis %u %lf", &id, &a) == 2)
             org_kde_kwin_fake_input_axis(fake, id, wl_fixed_from_double(a));
         else

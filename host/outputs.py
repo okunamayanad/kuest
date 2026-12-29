@@ -45,6 +45,8 @@ class Outputs:
         self.pointer = None
         self.buttons = set()
         self.keys = set()
+        self.touches = {}
+        self.next_touch = 0
         screens = desktop.snapshot()["outputs"]
         if not screens or any(s["name"].startswith("Virtual-kuest-") for s in screens):
             raise RuntimeError("Missing physical display or an existing kuest session")
@@ -100,7 +102,7 @@ class Outputs:
         self.send(f"absolute {x + min(w - 1, int(u * w))} {y + min(h - 1, int(v * h))}")
         if kind in ("down", "up"):
             button = int(msg.get("button", 272))
-            if button not in (272, 273, 274):
+            if button not in (272, 273, 274, 275, 276):
                 return
             down = kind == "down"
             if down != (button in self.buttons):
@@ -111,6 +113,59 @@ class Outputs:
                 value = float(msg.get(key, 0))
                 if math.isfinite(value) and value:
                     self.send(f"axis {axis} {max(-1200, min(1200, value * -15))}")
+
+    def mouse_side(self, msg):
+        button, down = msg.get("button"), msg.get("down")
+        if type(button) is not int or button not in (275, 276) or type(down) is not bool:
+            return
+        if down != (button in self.buttons):
+            self.send(f"button {button} {int(down)}")
+            (self.buttons.add if down else self.buttons.discard)(button)
+
+    def release_side_buttons(self):
+        for button in self.buttons.intersection((275, 276)):
+            self.mouse_side(dict(button=button, down=False))
+
+    def touch(self, slot, rect, msg):
+        kind = msg.get("kind")
+        if kind == "cancel":
+            if any(key[0] == slot for key in self.touches):
+                self.release_touches()
+            return
+        finger = msg.get("id")
+        if type(finger) is not int or not 0 <= finger <= 31:
+            return
+        key = (slot, finger)
+        if kind == "up":
+            if key in self.touches:
+                self.send(f"touch_up {self.touches.pop(key)}")
+                self.send("touch_frame")
+            return
+        if kind not in ("down", "move"):
+            return
+        x, y, w, h = rect
+        u, v = msg.get("x"), msg.get("y")
+        if not (type(u) in (int, float) and type(v) in (int, float)
+                and 0 <= u <= 1 and 0 <= v <= 1 and w > 0 and h > 0):
+            return
+        if kind == "down":
+            if key in self.touches:
+                return
+            self.next_touch = (self.next_touch + 1) % 65536
+            while self.next_touch in self.touches.values():
+                self.next_touch = (self.next_touch + 1) % 65536
+            self.touches[key] = self.next_touch
+        elif key not in self.touches:
+            return
+        command = "touch_down" if kind == "down" else "touch_motion"
+        self.send(f"{command} {self.touches[key]} {x + min(w - 1, int(u*w))} {y + min(h - 1, int(v*h))}")
+        self.send("touch_frame")
+
+    def release_touches(self):
+        if self.touches:
+            self.send("touch_cancel")
+            self.send("touch_frame")
+            self.touches.clear()
 
     def key(self, msg, dock_rect=None):
         code, down = msg.get("code"), msg.get("down")
@@ -147,6 +202,7 @@ class Outputs:
             try:
                 self.release_buttons()
                 self.release_keys()
+                self.release_touches()
                 self.pointer.stdin.close()
                 self.pointer.wait(1)
             finally:

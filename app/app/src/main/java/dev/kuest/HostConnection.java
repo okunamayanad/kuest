@@ -163,6 +163,20 @@ public final class HostConnection {
         }
         sendJson(o.toString());
     }
+    public void mouseSide(int slot, int generation, int button, boolean down) {
+        JSONObject o = base("mouse_side", slot, generation);
+        try { o.put("button", button); o.put("down", down); } catch (Exception ignored) {}
+        sendJson(o.toString());
+    }
+    public void releaseSideButtons(int slot, int generation) {
+        sendSlotJson("side_buttons_release", slot, generation);
+    }
+    public void touch(int slot, int generation, String kind, int id, float x, float y) {
+        JSONObject o = base("touch", slot, generation);
+        try { o.put("kind", kind); o.put("id", id); o.put("x", x); o.put("y", y); }
+        catch (Exception ignored) {}
+        sendJson(o.toString());
+    }
     public void setMicrophoneAllowed(boolean allowed) {
         audio.setMicrophoneAllowed(allowed);
     }

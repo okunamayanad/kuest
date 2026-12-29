@@ -159,6 +159,15 @@ public class StreamActivity
         int code = event.getScanCode();
         int key = event.getKeyCode();
         if (active && !hostClosed && generation != 0 && device != null && !device.isVirtual()
+                && event.isFromSource(InputDevice.SOURCE_MOUSE)
+                && (key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_FORWARD)
+                && (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP)) {
+            if (event.getRepeatCount() == 0 || action == KeyEvent.ACTION_UP)
+                HostConnection.get().mouseSide(streamId, generation,
+                    key == KeyEvent.KEYCODE_BACK ? 275 : 276, action == KeyEvent.ACTION_DOWN);
+            return true;
+        }
+        if (active && !hostClosed && generation != 0 && device != null && !device.isVirtual()
                 && (event.getSource() & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD
                 && key != KeyEvent.KEYCODE_BACK && key != KeyEvent.KEYCODE_HOME
                 && (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP)
@@ -176,6 +185,8 @@ public class StreamActivity
     @Override
     protected void onStop() {
         HostConnection.get().releaseKeys(streamId, generation);
+        HostConnection.get().releaseSideButtons(streamId, generation);
+        HostConnection.get().touch(streamId, generation, "cancel", 0, 0, 0);
         active = false;
         sentReady = false;
         releaseDecoder();
@@ -392,6 +403,9 @@ public class StreamActivity
     }
 
     private boolean handleTouch(MotionEvent e) {
+        if (e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)
+                && e.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER)
+            return handleFinger(e);
         String kind;
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN)
@@ -414,7 +428,31 @@ public class StreamActivity
         HostConnection.get().input(streamId, generation, kind, p[0], p[1], button, 0, 0);
         return true;
     }
+    private boolean handleFinger(MotionEvent e) {
+        int action = e.getActionMasked();
+        if (action == MotionEvent.ACTION_CANCEL) {
+            HostConnection.get().touch(streamId, generation, "cancel", 0, 0, 0);
+            return true;
+        }
+        if (action == MotionEvent.ACTION_MOVE) {
+            for (int i = 0; i < e.getPointerCount(); ++i)
+                sendFinger(e, i, "move");
+        } else if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+            sendFinger(e, e.getActionIndex(), "down");
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
+            sendFinger(e, e.getActionIndex(), "up");
+        }
+        return true;
+    }
+    private void sendFinger(MotionEvent e, int index, String kind) {
+        if (e.getToolType(index) != MotionEvent.TOOL_TYPE_FINGER) return;
+        float[] p = normalized(e.getX(index), e.getY(index));
+        HostConnection.get().touch(streamId, generation, kind, e.getPointerId(index),p[0],p[1]);
+    }
     private boolean handleGenericMotion(MotionEvent e) {
+        if (e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)
+                && e.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER)
+            return true;
         if ((e.getSource() & InputDevice.SOURCE_CLASS_POINTER) == 0)
             return false;
         float[] p = normalized(e.getX(), e.getY());
@@ -452,8 +490,10 @@ public class StreamActivity
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (!hasFocus && generation != 0)
+        if (!hasFocus && generation != 0) {
             HostConnection.get().releaseKeys(streamId, generation);
+            HostConnection.get().releaseSideButtons(streamId, generation);
+        }
         if (!hasFocus || dock || generation == 0 || !active || hostClosed)
             return;
         long ack = android.os.SystemClock.uptimeMillis() <= pendingFocusUntil

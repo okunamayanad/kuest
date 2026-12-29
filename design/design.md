@@ -71,6 +71,13 @@ KDE owns the controls and the minimize and restore behavior.
 ### Input
 - Input from the Quest goes into KWin, through **EIS** or **fake-input**.
 - The Quest's **3D cursor for Bluetooth mice** is a key feature. Meta handles the cursor, and we forward mouse events into the window.
+- Forward both direct finger contact and hand-ray pinch as native touch,
+  independently of the synthetic button mask; mouse is still mouse.
+- Forward mouse-specific Back/Forward key events as side buttons, without
+  intercepting Android system Back from other input devices.
+- Use Horizon native global drag-and-drop and its drag shadow for actual
+  KWin drags; preserve the host's original drag payload and ownership.
+  [Research](research/2026-12-29-native-cursor-touch-and-side-buttons.md).
 
 ### Focus and native shortcuts (decided 2026-12-28)
 - Synchronize actual KDE and Horizon native window focus, not hover. A
