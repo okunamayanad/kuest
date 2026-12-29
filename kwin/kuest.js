@@ -32,10 +32,14 @@
         g.pid = Number(w.pid);
         return g;
     }
+    function locker(w) {
+        const app = /^(org[.]kde[.])?(kscreenlocker[_-]greet|kscreenlocker)([.]desktop)?$/i;
+        return app.test(String(w.resourceClass)) || app.test(String(w.desktopFileName));
+    }
     function snapshot() {
         const windows = [], popups = [], captureOverlays = [];
         for (const w of workspace.windowList()) {
-            if (w.deleted || !w.output) continue;
+            if (w.deleted || !w.output || locker(w)) continue;
             // KRunner is a native layer-shell popup even when KWin reports
             // a normal window type. Never allocate it a separate Quest slot.
             if (captureOverlay(w)) {

@@ -20,6 +20,7 @@ import time
 
 from audio import AudioServer, DeviceLease, LAN_AUDIO_PORT
 from cleanup import OutputCleanup
+from inhibit import IdleInhibitor
 from kuest_host import Session
 from media import Capture
 from outputs import Outputs
@@ -228,6 +229,9 @@ def serve(peer, args, stopping, admissions):
         stack.callback(cleanup.finish)
         desktop.start()
         stack.callback(desktop.close)
+        inhibitor = IdleInhibitor()
+        stack.callback(inhibitor.close)
+        inhibitor.start()
         native_input = peer.hello.get("native_input") is True and desktop.start_input_observer()
         log.info("Native input observer active=%s",native_input)
         outputs = Outputs(desktop, cleanup)

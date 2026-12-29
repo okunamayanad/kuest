@@ -83,6 +83,7 @@ class Slot:
     repair_after: float = 0
     transport_retained: bool = False
     overlay_uuid: str = ""
+    minimize_retry: float = 0
 
 
 class Session:
@@ -97,6 +98,7 @@ class Session:
         self.native_input = native_input
         self.minimize_initial = minimize_initial
         self.initial_checked = False
+        self.locked = False
         self.native_cursor_cache = {}
         self.drag = None
         self.drag_serial = 0
@@ -174,7 +176,10 @@ class Session:
                 if any(n not in self.slots and now < self.reuse_after.get(n, 0)
                        for n in range(1, self.limit + 1)):
                     return
-                victim = min((s for s in self.slots.values() if s.number), key=lambda s: s.used)
+                victims = [s for s in self.slots.values() if s.number and now >= s.minimize_retry]
+                if not victims:
+                    return
+                victim = min(victims, key=lambda s: s.used)
                 number = victim.number
                 log.info("LRU minimize slot=%d", number)
                 self.drop(victim, minimize=True)
@@ -205,7 +210,18 @@ class Session:
 
     def drop(self, s, minimize=False, rapid_restore=False):
         if minimize:
-            self.desktop.minimize(s.uuid)
+            now = time.monotonic()
+            if now < s.minimize_retry:
+                return False
+            try:
+                self.desktop.minimize(s.uuid)
+            except (RuntimeError, TimeoutError) as exc:
+                # A closing window or a temporarily non-minimizable window
+                # must not terminate the entire headset session. Reconcile
+                # the next fresh snapshot; try another LRU victim if needed.
+                s.minimize_retry = now + 2
+                log.warning("Minimize deferred slot=%d: %s", s.number, exc)
+                return False
             self.blocked.add(s.uuid)
         self.release(s)
         del self.slots[s.number]
@@ -218,9 +234,10 @@ class Session:
             self.restore_after[s.uuid] = (now + 0.8, rapid_restore)
             self.link.control("slot_close", slot=s.number, generation=s.generation)
         log.info("released slot=%d generation=%d", s.number, s.generation)
+        return True
 
     def process_native_input(self):
-        if not self.native_input:
+        if not self.native_input or self.locked:
             return
         for state in self.desktop.take_input_states():
             kind = state.get("kind")
@@ -311,7 +328,7 @@ class Session:
         if kind == "off":
             self.running = False
             return
-        if kind == "pong":
+        if kind == "pong" or self.locked:
             return
         s = self.slots.get(msg.get("slot"))
         if not s or msg.get("generation") != s.generation:
@@ -388,6 +405,21 @@ class Session:
 
     def reconcile(self):
         state = self.desktop.snapshot()
+        locked = state.get("locked") is True
+        if locked:
+            if not self.locked:
+                self.locked = True
+                self.cancel_native_drag()
+                self.outputs.release_buttons()
+                self.outputs.release_keys()
+                self.outputs.release_touches()
+                for s in self.slots.values():
+                    self.stop_video(s)
+                log.info("Manual desktop lock: paused Kuest input and capture")
+            return
+        if self.locked:
+            self.locked = False
+            log.info("Desktop unlocked: resuming Kuest")
         windows = {w["id"]: w for w in state["windows"]
                    if w["dock"] or not self.pids or w.get("pid") in self.pids}
         self.blocked.intersection_update(windows)

@@ -141,6 +141,11 @@ class Desktop:
 
     def snapshot(self):
         state = self.call("snapshot")
+        try:
+            state["locked"] = bool(self.interface("org.freedesktop.ScreenSaver", "/ScreenSaver",
+                                                   "org.freedesktop.ScreenSaver").GetActive(timeout=1))
+        except dbus.DBusException:
+            pass
         for window in state["windows"]:
             if window["dock"] and window["output"] in self.panel_heights:
                 window["floating_height"] = self.panel_heights[window["output"]]
